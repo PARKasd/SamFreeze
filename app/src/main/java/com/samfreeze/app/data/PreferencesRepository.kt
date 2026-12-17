@@ -34,6 +34,7 @@ class PreferencesRepository(private val context: Context) {
         val AUTO_CLEAR_CACHE_ENABLED = booleanPreferencesKey("auto_clear_cache_enabled")
         val AUTO_CLEAR_CACHE_INTERVAL_MINUTES = intPreferencesKey("auto_clear_cache_interval_minutes")
         val QUICK_STOP_LIST = stringSetPreferencesKey("quick_stop_list")
+        val EXECUTION_MODE = stringPreferencesKey("execution_mode") // "auto" | "root" | "shizuku"
     }
 
     val favorites: Flow<Set<String>> = context.dataStore.data.map { it[Keys.FAVORITES] ?: emptySet() }
@@ -125,5 +126,11 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setQuickStopList(pkgs: Set<String>) {
         context.dataStore.edit { prefs -> prefs[Keys.QUICK_STOP_LIST] = pkgs }
+    }
+
+    /** Execution backend preference: "auto" (Root -> Shizuku fallback), "root", or "shizuku". */
+    val executionMode: Flow<String> = context.dataStore.data.map { it[Keys.EXECUTION_MODE] ?: "auto" }
+    suspend fun setExecutionMode(value: String) {
+        context.dataStore.edit { it[Keys.EXECUTION_MODE] = value }
     }
 }

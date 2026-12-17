@@ -5,7 +5,9 @@ import com.samfreeze.app.data.PackageRepository
 import com.samfreeze.app.data.PreferencesRepository
 import com.samfreeze.app.data.StatsRepository
 import com.samfreeze.app.data.UadListRepository
+import com.samfreeze.app.root.PrivilegeExecutor
 import com.samfreeze.app.root.RootShell
+import com.samfreeze.app.root.ShizukuShell
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -15,6 +17,10 @@ import kotlinx.coroutines.launch
 class SamFreezeApp : Application() {
 
     lateinit var rootShell: RootShell
+        private set
+    lateinit var shizukuShell: ShizukuShell
+        private set
+    lateinit var privilegeExecutor: PrivilegeExecutor
         private set
     lateinit var packageRepository: PackageRepository
         private set
@@ -29,10 +35,12 @@ class SamFreezeApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        rootShell = RootShell.getInstance()
-        packageRepository = PackageRepository(applicationContext, rootShell)
         preferencesRepository = PreferencesRepository(applicationContext)
-        statsRepository = StatsRepository(rootShell)
+        rootShell = RootShell.getInstance()
+        shizukuShell = ShizukuShell(applicationContext)
+        privilegeExecutor = PrivilegeExecutor(rootShell, shizukuShell, preferencesRepository)
+        packageRepository = PackageRepository(applicationContext, privilegeExecutor)
+        statsRepository = StatsRepository(privilegeExecutor)
         uadListRepository = UadListRepository(applicationContext)
 
         // One-time, first-install-only download of the full UAD-NG debloat

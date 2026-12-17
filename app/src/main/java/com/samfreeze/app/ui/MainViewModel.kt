@@ -11,7 +11,10 @@ import com.samfreeze.app.model.AppInfo
 import com.samfreeze.app.model.AppState
 import com.samfreeze.app.model.FreezeLevel
 import com.samfreeze.app.model.SortOrder
-import com.samfreeze.app.root.RootShell
+import com.samfreeze.app.root.ActiveBackend
+import com.samfreeze.app.root.ExecutionMode
+import com.samfreeze.app.root.PrivilegeExecutor
+import com.samfreeze.app.root.ShizukuStatus
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,6 +34,8 @@ data class BatchProgress(val current: Int, val total: Int, val label: String)
 
 data class MainUiState(
     val rootState: RootState = RootState.CHECKING,
+    val activeBackend: ActiveBackend = ActiveBackend.NONE,
+    val shizukuStatus: ShizukuStatus = ShizukuStatus.NOT_RUNNING,
     val apps: List<AppInfo> = emptyList(),
     val visibleApps: List<AppInfo> = emptyList(),
     val isLoading: Boolean = true,
@@ -47,8 +52,8 @@ data class MainUiState(
 class MainViewModel(
     private val packageRepository: PackageRepository,
     private val preferencesRepository: PreferencesRepository,
-    private val rootShell: RootShell,
-    private val statsRepository: StatsRepository = StatsRepository(rootShell),
+    private val privilegeExecutor: PrivilegeExecutor,
+    private val statsRepository: StatsRepository = StatsRepository(privilegeExecutor),
     private val uadListRepository: UadListRepository? = null
 ) : ViewModel() {
 
@@ -72,11 +77,37 @@ class MainViewModel(
     }
 
     fun checkRoot() {
-        _state.value = _state.value.copy(rootState = RootState.CHECKING)
+        _state.value = _state.value.copy(
+            rootState = RootState.CHECKING,
+            shizukuStatus = privilegeExecutor.shizukuStatus()
+        )
         viewModelScope.launch {
-            val ok = rootShell.checkRoot()
-            _state.value = _state.value.copy(rootState = if (ok) RootState.AVAILABLE else RootState.UNAVAILABLE)
+            val backend = privilegeExecutor.checkAvailability()
+            val shizukuStatus = privilegeExecutor.shizukuStatus()
+            val ok = backend != ActiveBackend.NONE
+            _state.value = _state.value.copy(
+                rootState = if (ok) RootState.AVAILABLE else RootState.UNAVAILABLE,
+                activeBackend = backend,
+                shizukuStatus = shizukuStatus
+            )
             if (ok) loadApps()
+        }
+    }
+
+    fun refreshShizukuStatus() {
+        _state.value = _state.value.copy(shizukuStatus = privilegeExecutor.shizukuStatus())
+    }
+
+    fun requestShizukuPermission(): Boolean {
+        val requested = privilegeExecutor.requestShizukuPermission()
+        refreshShizukuStatus()
+        return requested
+    }
+
+    fun setExecutionMode(mode: ExecutionMode) {
+        viewModelScope.launch {
+            preferencesRepository.setExecutionMode(mode.prefValue)
+            checkRoot()
         }
     }
 

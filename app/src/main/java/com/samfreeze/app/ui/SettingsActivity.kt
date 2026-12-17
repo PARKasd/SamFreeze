@@ -28,6 +28,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.samfreeze.app.R
 import com.samfreeze.app.SamFreezeApp
 import com.samfreeze.app.model.AppState
+import com.samfreeze.app.root.ActiveBackend
+import com.samfreeze.app.root.ExecutionMode
+import com.samfreeze.app.root.ShizukuStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -65,6 +68,8 @@ fun SettingsTabContent(viewModel: MainViewModel) {
     val confirmBeforeFreeze by prefs.confirmBeforeFreeze.collectAsStateWithLifecycle(initialValue = false)
     val refreshOnResume by prefs.refreshOnResume.collectAsStateWithLifecycle(initialValue = true)
     val advancedUninstallEnabled by prefs.advancedUninstallEnabled.collectAsStateWithLifecycle(initialValue = false)
+    val executionModePref by prefs.executionMode.collectAsStateWithLifecycle(initialValue = "auto")
+    val executionMode = ExecutionMode.fromPref(executionModePref)
     val systemDark = isSystemInDarkTheme()
 
     var importStatus by remember { mutableStateOf<String?>(null) }
@@ -288,25 +293,95 @@ fun SettingsTabContent(viewModel: MainViewModel) {
                 }
             }
 
-            item { SectionHeader(stringResource(R.string.root)) }
+            item { SectionHeader(stringResource(R.string.execution_mode_section)) }
             item {
                 SettingsGroup {
-                    // Root is checked automatically (on app/screen launch) — no
-                    // manual "test" action needed, this just reflects live state.
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.execution_mode_title),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(R.string.execution_mode_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf(
+                                ExecutionMode.AUTO to R.string.mode_auto,
+                                ExecutionMode.ROOT to R.string.mode_root,
+                                ExecutionMode.SHIZUKU to R.string.mode_shizuku
+                            ).forEach { (mode, labelRes) ->
+                                FilterChip(
+                                    selected = executionMode == mode,
+                                    onClick = { viewModel.setExecutionMode(mode) },
+                                    label = { Text(stringResource(labelRes)) }
+                                )
+                            }
+                        }
+                    }
+                    GroupDivider()
                     ListItem(
-                        headlineContent = { Text(stringResource(R.string.root_status)) },
+                        headlineContent = { Text(stringResource(R.string.active_backend_status)) },
                         supportingContent = {
                             Text(
                                 when (state.rootState) {
-                                    RootState.AVAILABLE -> stringResource(R.string.root_access)
-                                    RootState.UNAVAILABLE -> stringResource(R.string.root_unavailable)
                                     RootState.CHECKING -> stringResource(R.string.checking_root)
+                                    RootState.AVAILABLE -> when (state.activeBackend) {
+                                        ActiveBackend.ROOT -> stringResource(R.string.backend_active_root)
+                                        ActiveBackend.SHIZUKU -> stringResource(R.string.backend_active_shizuku)
+                                        ActiveBackend.NONE -> stringResource(R.string.root_unavailable)
+                                    }
+                                    RootState.UNAVAILABLE -> stringResource(R.string.root_unavailable)
                                 }
                             )
                         },
                         trailingContent = {
                             if (state.rootState == RootState.CHECKING) {
                                 CircularProgressIndicator(modifier = Modifier.size(20.dp))
+                            }
+                        },
+                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                        modifier = Modifier.defaultMinSize(minHeight = SettingsRowMinHeight)
+                    )
+                    GroupDivider()
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.shizuku_status_title)) },
+                        supportingContent = {
+                            Text(
+                                when (state.shizukuStatus) {
+                                    ShizukuStatus.GRANTED -> stringResource(R.string.shizuku_status_granted)
+                                    ShizukuStatus.PERMISSION_REQUIRED -> stringResource(R.string.shizuku_status_permission_required)
+                                    ShizukuStatus.NOT_RUNNING -> stringResource(R.string.shizuku_status_not_running)
+                                }
+                            )
+                        },
+                        trailingContent = {
+                            when (state.shizukuStatus) {
+                                ShizukuStatus.PERMISSION_REQUIRED -> {
+                                    FilledTonalButton(onClick = { viewModel.requestShizukuPermission() }) {
+                                        Text(stringResource(R.string.shizuku_grant_short))
+                                    }
+                                }
+                                ShizukuStatus.NOT_RUNNING -> {
+                                    TextButton(onClick = { viewModel.checkRoot() }) {
+                                        Text(stringResource(R.string.refresh))
+                                    }
+                                }
+                                ShizukuStatus.GRANTED -> {
+                                    TextButton(onClick = { viewModel.checkRoot() }) {
+                                        Text(stringResource(R.string.refresh))
+                                    }
+                                }
                             }
                         },
                         colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),

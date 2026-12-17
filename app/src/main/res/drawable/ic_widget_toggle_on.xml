@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="18dp"
+    android:viewportWidth="32"
+    android:viewportHeight="18">
+    <!-- Active/ON switch track -->
+    <path
+        android:fillColor="#2E9E5B"
+        android:pathData="M9,1 L23,1 A8,8 0 0,1 23,17 L9,17 A8,8 0 0,1 9,1 Z" />
+    <!-- Thumb on right (ON) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M23,3.5 A5.5,5.5 0 1,1 22.99,3.5 Z" />
+</vector>

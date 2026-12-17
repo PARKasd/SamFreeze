@@ -1,2 +1,18 @@
+# Build artifacts
+build/
+app/build/
+.gradle/
+
+# IDE & local config
+.idea/
+*.iml
+local.properties
+.DS_Store
+
+# Signing & packaged outputs
 release.keystore
 *.keystore
+*.jks
+*.apk
+*.aab
+*.zip

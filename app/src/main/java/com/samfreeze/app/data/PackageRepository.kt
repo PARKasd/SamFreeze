@@ -10,8 +10,10 @@ import com.samfreeze.app.model.AppInfo
 import com.samfreeze.app.model.AppSource
 import com.samfreeze.app.model.AppState
 import com.samfreeze.app.root.Commands
-import com.samfreeze.app.root.RootShell
+import com.samfreeze.app.R
+import com.samfreeze.app.root.PrivilegeExecutor
 import com.samfreeze.app.util.ProtectedPackages
+import com.samfreeze.app.widget.AppFreezeWidgetProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
@@ -31,7 +33,7 @@ private const val TAG = "SamFreeze"
  */
 class PackageRepository(
     private val context: Context,
-    private val rootShell: RootShell = RootShell.getInstance()
+    private val executor: PrivilegeExecutor
 ) {
     private val pm: PackageManager get() = context.packageManager
 
@@ -161,35 +163,37 @@ class PackageRepository(
 
     suspend fun freeze(packageName: String): OpResult = withContext(Dispatchers.IO) {
         if (isHidden(packageName)) {
-            return@withContext OpResult.Failure("This package is protected and cannot be frozen.", "")
+            return@withContext OpResult.Failure(context.getString(R.string.error_protected_freeze), "")
         }
-        val result = rootShell.execute(Commands.disableUser(packageName))
+        val result = executor.execute(Commands.disableUser(packageName))
         val actual = resolveState(packageName)
         if (result.success && actual == AppState.FROZEN) {
+            AppFreezeWidgetProvider.notifyPackageStateChanged(context, packageName)
             OpResult.Success(actual)
         } else {
             OpResult.Failure(
-                message = "Unable to freeze this application.",
+                message = context.getString(R.string.error_unable_to_freeze),
                 details = if (result.stderr.isNotBlank()) result.stderr else result.stdout
             )
         }
     }
 
     suspend fun unfreeze(packageName: String): OpResult = withContext(Dispatchers.IO) {
-        val result = rootShell.execute(Commands.enable(packageName))
+        val result = executor.execute(Commands.enable(packageName))
         val actual = resolveState(packageName)
         if (result.success && actual == AppState.ACTIVE) {
+            AppFreezeWidgetProvider.notifyPackageStateChanged(context, packageName)
             OpResult.Success(actual)
         } else {
             OpResult.Failure(
-                message = "Unable to unfreeze this application.",
+                message = context.getString(R.string.error_unable_to_unfreeze),
                 details = if (result.stderr.isNotBlank()) result.stderr else result.stdout
             )
         }
     }
 
     suspend fun forceStop(packageName: String): Boolean = withContext(Dispatchers.IO) {
-        rootShell.execute(Commands.forceStop(packageName)).success
+        executor.execute(Commands.forceStop(packageName)).success
     }
 
     /**
@@ -199,14 +203,14 @@ class PackageRepository(
      */
     suspend fun uninstallForUser(packageName: String): OpResult = withContext(Dispatchers.IO) {
         if (isHidden(packageName)) {
-            return@withContext OpResult.Failure("This package is protected and cannot be uninstalled.", "")
+            return@withContext OpResult.Failure(context.getString(R.string.error_protected_uninstall), "")
         }
-        val result = rootShell.execute(Commands.uninstallForUser(packageName), timeoutMs = 30000)
+        val result = executor.execute(Commands.uninstallForUser(packageName), timeoutMs = 30000)
         if (result.success) {
             OpResult.Success(AppState.UNKNOWN)
         } else {
             OpResult.Failure(
-                message = "Unable to uninstall this application.",
+                message = context.getString(R.string.error_unable_to_uninstall),
                 details = if (result.stderr.isNotBlank()) result.stderr else result.stdout
             )
         }
@@ -218,7 +222,7 @@ class PackageRepository(
 
     /** Clears one app's cache only — never its data, never the APK. */
     suspend fun clearCache(packageName: String): Boolean = withContext(Dispatchers.IO) {
-        rootShell.execute(Commands.clearAppCache(packageName), timeoutMs = 20000).success
+        executor.execute(Commands.clearAppCache(packageName), timeoutMs = 20000).success
     }
 
     /**
@@ -230,13 +234,13 @@ class PackageRepository(
      */
     suspend fun clearAllCaches(): CacheClearResult = withContext(Dispatchers.IO) {
         val before = footprintKb()
-        val ran = rootShell.execute(Commands.clearAllCaches(), timeoutMs = 90000).success
+        val ran = executor.execute(Commands.clearAllCaches(), timeoutMs = 90000).success
         val after = footprintKb()
         CacheClearResult(ranOk = ran, freedKb = (before - after).coerceAtLeast(0))
     }
 
     private suspend fun footprintKb(): Long {
-        val result = rootShell.execute(Commands.cacheFootprintKb(), timeoutMs = 30000)
+        val result = executor.execute(Commands.cacheFootprintKb(), timeoutMs = 30000)
         return result.stdout.trim().toLongOrNull() ?: 0L
     }
 }

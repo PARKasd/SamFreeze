@@ -84,5 +84,44 @@
                 android:resource="@xml/quick_stop_widget_info" />
         </receiver>
 
+
+        <activity
+            android:name=".widget.AppFreezeWidgetConfigActivity"
+            android:exported="true"
+            android:label="@string/widget_select_app_title"
+            android:theme="@style/Theme.SamFreeze">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            Per-app Freeze/Unfreeze toggle widget. The user selects a target app
+            when placing the widget, and tapping it toggles that app between
+            ACTIVE (enabled) and FROZEN (disabled) via root.
+        -->
+        <receiver
+            android:name=".widget.AppFreezeWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_app_freeze_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.samfreeze.app.widget.ACTION_TOGGLE_FREEZE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/app_freeze_widget_info" />
+        </receiver>
+
+
+        <!-- Official Shizuku Provider for non-root fallback -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
     </application>
 </manifest>

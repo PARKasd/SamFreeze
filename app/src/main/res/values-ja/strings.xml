@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SamFreeze</string>
+
+    <!-- Root & Shizuku -->
+    <string name="checking_root">Root / Shizuku 権限を確認中…</string>
+    <string name="root_access">Root 権限が有効です</string>
+    <string name="root_unavailable">Root または Shizuku が利用できません</string>
+    <string name="root_required_title">Root または Shizuku 権限が必要です</string>
+    <string name="root_required_body">アプリの凍結・解除には Root 権限または Shizuku（ワイヤレスデバッグ / ADB）が必要です。Root 管理アプリで許可するか、Shizuku を起動して権限を許可してください。</string>
+    <string name="try_again">再試行</string>
+    <string name="test_root_access">Root 権限をテスト</string>
+    <string name="root_test_success">Root 権限は正常に動作しています。</string>
+    <string name="root_test_failure">Root 権限を確認できませんでした。Root 管理アプリの許可リストを確認してください。</string>
+
+    <string name="execution_mode_section">実行モード (Root / Shizuku)</string>
+    <string name="execution_mode_title">権限バックエンド</string>
+    <string name="execution_mode_desc">自動モードでは Root を優先し、非 Root 端末では Shizuku に自動切替します。</string>
+    <string name="mode_auto">自動</string>
+    <string name="mode_root">Root</string>
+    <string name="mode_shizuku">Shizuku</string>
+    <string name="active_backend_status">現在のバックエンド</string>
+    <string name="backend_active_root">Root (su) 使用中</string>
+    <string name="backend_active_shizuku">Shizuku (非 Root) 使用中</string>
+    <string name="shizuku_status_title">Shizuku ステータス</string>
+    <string name="shizuku_status_granted">実行中 · 権限許可済み</string>
+    <string name="shizuku_status_permission_required">実行中 · 権限の許可が必要</string>
+    <string name="shizuku_status_not_running">未起動（先に Shizuku アプリを起動してください）</string>
+    <string name="shizuku_request_permission">Shizuku 権限を許可</string>
+    <string name="shizuku_grant_short">許可</string>
+
+    <!-- Main UI -->
+    <string name="refresh">更新</string>
+    <string name="settings">設定</string>
+    <string name="search_hint">検索</string>
+    <string name="filter_user">ユーザー</string>
+    <string name="filter_system">システム</string>
+    <string name="filter_all">すべて</string>
+    <string name="filter_frozen">凍結済み</string>
+    <string name="filter_selected">選択済み</string>
+    <string name="filter_running">実行中</string>
+    <string name="loading_apps">アプリを読み込み中…</string>
+    <string name="active">有効</string>
+    <string name="frozen">凍結</string>
+    <string name="unknown_state">不明</string>
+    <string name="sort_by">並び替え</string>
+    <string name="sort_name_az">名前 A–Z</string>
+    <string name="sort_name_za">名前 Z–A</string>
+    <string name="source_samsung">Samsung</string>
+    <string name="source_google">Google</string>
+    <string name="source_aosp">AOSP</string>
+
+    <!-- Empty states -->
+    <string name="no_apps_found">アプリが見つかりません</string>
+    <string name="no_results_for">\"%1$s\" に一致するアプリがありません</string>
+    <string name="no_frozen_apps">凍結されたアプリはありません</string>
+
+    <!-- Freeze confirmation -->
+    <string name="freeze_confirm_title">このアプリを凍結しますか？</string>
+    <string name="freeze_confirm_body">%1$s は解除するまで無効化されます。アプリとデータは削除されません。</string>
+    <string name="freeze_application_short">凍結</string>
+
+    <!-- Multi-select -->
+    <string name="n_selected">%1$d 件選択中</string>
+    <string name="freeze_selected">凍結</string>
+    <string name="unfreeze_selected">解除</string>
+    <string name="force_stop_selected">選択項目を強制停止</string>
+    <string name="cancel">キャンセル</string>
+    <string name="processing">処理中</string>
+    <string name="processing_n_of_n">%1$d / %2$d を処理中…</string>
+    <string name="batch_complete">一括処理が完了しました</string>
+    <string name="apps_processed">%1$d 件のアプリを処理</string>
+    <string name="n_successful">成功 %1$d 件</string>
+    <string name="n_failed">失敗 %1$d 件</string>
+
+    <!-- Unfreeze all -->
+    <string name="unfreeze_all">すべて凍結解除</string>
+    <string name="unfreeze_all_confirm">現在凍結されているすべてのアプリを解除します。続行しますか？</string>
+
+    <!-- Errors -->
+    <string name="ok">OK</string>
+    <string name="close">閉じる</string>
+    <string name="unknown_error">不明なエラーが発生しました。</string>
+    <string name="error_protected_freeze">このパッケージは保護されているため凍結できません。</string>
+    <string name="error_unable_to_freeze">このアプリを凍結できませんでした。</string>
+    <string name="error_unable_to_unfreeze">このアプリの凍結を解除できませんでした。</string>
+    <string name="error_protected_uninstall">このパッケージは保護されているためアンインストールできません。</string>
+    <string name="error_unable_to_uninstall">このアプリをアンインストールできませんでした。</string>
+
+    <!-- App details -->
+    <string name="back">戻る</string>
+    <string name="favorite">お気に入り</string>
+    <string name="status">状態</string>
+    <string name="type">種類</string>
+    <string name="version">バージョン</string>
+    <string name="uid">UID</string>
+    <string name="currently_running">現在実行中</string>
+    <string name="storage_size">ストレージサイズ</string>
+    <string name="apk_path">APK パス</string>
+    <string name="yes">はい</string>
+    <string name="no">いいえ</string>
+    <string name="system_application">システムアプリ</string>
+    <string name="user_application">ユーザーアプリ</string>
+    <string name="freeze_application">アプリを凍結</string>
+    <string name="unfreeze_application">凍結を解除</string>
+    <string name="open_application">アプリを開く</string>
+    <string name="app_info">アプリ情報</string>
+    <string name="force_stop">強制停止</string>
+    <string name="force_stop_disclaimer">強制停止は実行中のプロセスのみを終了します。再起動されることがあるため、継続的に無効化するには凍結を使用してください。</string>
+    <string name="force_stop_confirm">このアプリの実行中プロセスをすべて即座に終了します。凍結とは異なります。</string>
+    <string name="clear_cache">キャッシュを削除</string>
+    <string name="clear_cache_confirm">このアプリのキャッシュのみを削除します。データやログイン情報は保持されます。続行しますか？</string>
+    <string name="uninstall_soft">アンインストール（ソフト）</string>
+    <string name="uninstall_soft_disclaimer">現在のユーザーからのみ削除します。システム領域は変更されず、再インストールで復元できます。</string>
+    <string name="uninstall_confirm_body">現在のユーザーからこのアプリを削除します。再インストールで復元可能ですが、凍結より強い操作です。続行しますか？</string>
+
+    <!-- Freeze levels -->
+    <string name="freeze_levels">凍結レベル</string>
+    <string name="level_recommended">推奨</string>
+    <string name="level_recommended_desc">安全です。ブロートウェアや重複アプリなど、凍結しても問題ないパッケージです。</string>
+    <string name="level_advanced">上級</string>
+    <string name="level_advanced_desc">概ね安全ですが、使用中の機能が一部使えなくなる可能性があります。</string>
+    <string name="level_expert">エキスパート</string>
+    <string name="level_expert_desc">特定機能（カメラ拡張、キャリアサービス等）が動作しなくなる可能性があります。</string>
+    <string name="level_unsafe">危険</string>
+    <string name="level_unsafe_desc">中核システムパッケージです。凍結すると起動不能になる恐れがあります。</string>
+    <string name="level_apps_matched">%1$d 件のインストール済みアプリが一致</string>
+    <string name="level_no_matches">このカテゴリに該当するアプリはありません。</string>
+    <string name="level_description_title">説明:</string>
+    <string name="level_source">ソース: %1$s</string>
+
+    <!-- Settings -->
+    <string name="appearance">外観</string>
+    <string name="theme_system">システム</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="app_display_and_behavior">表示と動作</string>
+    <string name="advanced_and_bulk">詳細設定と一括操作</string>
+    <string name="show_package_names">パッケージ名を表示</string>
+    <string name="show_risk_dots">リスクレベルドットを表示</string>
+    <string name="behavior">動作</string>
+    <string name="confirm_before_freeze">凍結前に確認する</string>
+    <string name="refresh_on_resume">再開時に状態を更新</string>
+    <string name="root">Root</string>
+    <string name="root_status">Root 状態</string>
+    <string name="advanced_settings">詳細設定</string>
+    <string name="enable_uninstall_option">アンインストール機能を有効化</string>
+    <string name="enable_uninstall_desc">現在のユーザーからアプリを削除</string>
+    <string name="backup_settings">バックアップ設定</string>
+    <string name="bulk_actions">一括操作</string>
+    <string name="tab_freeze">凍結</string>
+    <string name="tab_quick_stop">クイック停止</string>
+
+    <string name="community">コミュニティ</string>
+    <string name="telegram_channel">Telegram</string>
+    <string name="github_repo">GitHub</string>
+    <string name="uad_credit_title">クレジット: UAD-NG</string>
+    <string name="uad_credit_desc">Universal Android Debloater Next Generation プロジェクトのリストと説明を使用</string>
+    <string name="credits">クレジット</string>
+    <string name="credits_subtitle">このアプリを支えるオープンソースプロジェクト</string>
+    <string name="credits_header">クレジット:</string>
+    <string name="credit_emad_name">Emad Hamid</string>
+    <string name="credit_emad_role">作者・開発者</string>
+    <string name="credit_uad_name">UAD-NG</string>
+    <string name="credit_uad_role">Universal Android Debloater Next Generation プロジェクトのリストと説明</string>
+    <string name="view_on_github">GitHub で見る</string>
+    <string name="update_debloat_list">デブロートリストを更新</string>
+    <string name="update_debloat_list_short">リスト更新</string>
+    <string name="updating_list">最新リストをダウンロード中…</string>
+    <string name="debloat_list_bundled_count">内蔵リスト、%1$d パッケージ</string>
+    <string name="debloat_list_count">既知のパッケージ %1$d 件</string>
+    <string name="debloat_list_update_success">更新完了、%1$d パッケージを読み込みました</string>
+    <string name="debloat_list_update_failed">リストをダウンロードできませんでした。接続を確認して再試行してください。</string>
+
+    <string name="quick_stop_list">クイック停止リスト</string>
+    <string name="quick_stop_list_desc">強制停止するアプリを選択します。ウィジェットから一括強制停止もできます。</string>
+    <string name="manage_quick_stop_list">クイック停止リストを管理</string>
+    <string name="n_in_quick_stop_list">リスト内 %1$d 件</string>
+    <string name="force_stop_list">強制停止</string>
+    <string name="force_stop_list_confirm">クイック停止リストの %1$d 件のアプリをすべて強制停止しますか？</string>
+    <string name="widget_force_stop">強制停止</string>
+    <string name="widget_stopped_n">%1$d 件のアプリを停止しました</string>
+    <string name="widget_list_empty">クイック停止リストが空です。設定から追加してください</string>
+    <string name="widget_no_root">Root 権限がありません</string>
+    <string name="widget_no_access">Root または Shizuku が利用できません</string>
+    <string name="backup_export">設定バックアップをエクスポート</string>
+    <string name="backup_export_desc">凍結アプリとクイック停止リストを JSON 形式で保存します</string>
+    <string name="backup_import">設定バックアップをインポート</string>
+    <string name="backup_import_desc">バックアップしたアプリを再凍結し、クイック停止リストを復元します。</string>
+    <string name="import_success">%1$d 件を復元しました。</string>
+    <string name="import_failed">バックアップファイルを読み込めませんでした。</string>
+
+    <!-- Cache -->
+    <string name="cache">キャッシュ</string>
+    <string name="clear_all_caches_now">全アプリのキャッシュを今すぐ削除</string>
+    <string name="clear_all_caches_desc">全アプリのキャッシュのみを削除します。データやログイン情報は保持されます。</string>
+    <string name="clear_all_caches_confirm">全アプリのキャッシュを削除します。データや設定は削除されません。続行しますか？</string>
+    <string name="cache_cleared">完了しました。</string>
+    <string name="cache_cleared_amount">%1$s を解放しました</string>
+    <string name="cache_nothing_to_clear">削除できるキャッシュがありませんでした。</string>
+    <string name="cache_clear_failed">キャッシュを削除できませんでした。権限を確認してください。</string>
+    <string name="auto_clear_cache">キャッシュ自動削除</string>
+    <string name="auto_clear_interval">実行間隔</string>
+    <string name="match_device_theme">端末テーマに合わせる</string>
+    <string name="backup_not_ready">アプリ一覧の読み込み完了をお待ちください（Root または Shizuku が必要です）。</string>
+    <string name="backup_saved">バックアップを保存しました: 凍結 %1$d 件、クイック停止 %2$d 件。</string>
+    <string name="backup_write_failed">バックアップファイルを保存できませんでした。</string>
+
+    <!-- App Freeze Toggle Widget -->
+    <string name="widget_app_freeze_title">アプリ凍結トグル</string>
+    <string name="widget_app_freeze_desc">タップして選択したアプリの凍結 / 解除を切り替えます</string>
+    <string name="widget_app_freeze_tap_to_setup">アプリを選択</string>
+    <string name="widget_status_setup">設定</string>
+    <string name="widget_status_removed">削除済み</string>
+    <string name="widget_select_app_title">ウィジェット用アプリを選択</string>
+    <string name="widget_app_frozen_toast">%1$s を凍結しました</string>
+    <string name="widget_app_unfrozen_toast">%1$s の凍結を解除しました</string>
+    <string name="widget_app_uninstalled">アプリがアンインストールされています。タップして別のアプリを選択してください。</string>
+    <string name="widget_app_protected">このパッケージは保護されているため凍結できません。</string>
+</resources>

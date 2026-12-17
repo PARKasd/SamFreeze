@@ -1,7 +1,7 @@
 package com.samfreeze.app.data
 
 import com.samfreeze.app.root.Commands
-import com.samfreeze.app.root.RootShell
+import com.samfreeze.app.root.PrivilegeExecutor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -11,11 +11,11 @@ import kotlinx.coroutines.withContext
  * computed automatically for every app — it's fetched lazily (e.g. when
  * the user picks "sort by size") since each costs a real root round trip.
  */
-class StatsRepository(private val rootShell: RootShell = RootShell.getInstance()) {
+class StatsRepository(private val executor: PrivilegeExecutor) {
 
     /** Returns the set of package names that currently have a running process. */
     suspend fun runningPackages(): Set<String> = withContext(Dispatchers.IO) {
-        val result = rootShell.execute(Commands.listRunningProcesses())
+        val result = executor.execute(Commands.listRunningProcesses())
         if (!result.success) return@withContext emptySet()
         result.stdout.lineSequence()
             .map { it.trim() }
@@ -31,7 +31,7 @@ class StatsRepository(private val rootShell: RootShell = RootShell.getInstance()
     suspend fun dataSizesKb(packages: List<String>): Map<String, Long> = withContext(Dispatchers.IO) {
         if (packages.isEmpty()) return@withContext emptyMap()
         val script = Commands.batchDataSizes(packages)
-        val result = rootShell.execute(script, timeoutMs = 30000)
+        val result = executor.execute(script, timeoutMs = 30000)
         if (!result.success) return@withContext emptyMap()
 
         val sizes = mutableMapOf<String, Long>()

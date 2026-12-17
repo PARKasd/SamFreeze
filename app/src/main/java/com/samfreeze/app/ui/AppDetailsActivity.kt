@@ -47,7 +47,7 @@ class AppDetailsActivity : ComponentActivity() {
             override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
                 val app = application as SamFreezeApp
                 @Suppress("UNCHECKED_CAST")
-                return MainViewModel(app.packageRepository, app.preferencesRepository, app.rootShell, app.statsRepository, app.uadListRepository) as T
+                return MainViewModel(app.packageRepository, app.preferencesRepository, app.privilegeExecutor, app.statsRepository, app.uadListRepository) as T
             }
         }
     }

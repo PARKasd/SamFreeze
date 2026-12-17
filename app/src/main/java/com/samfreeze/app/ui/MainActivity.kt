@@ -74,7 +74,10 @@ import com.samfreeze.app.model.AppFilter
 import com.samfreeze.app.model.AppInfo
 import com.samfreeze.app.model.AppState
 import com.samfreeze.app.model.SortOrder
+import com.samfreeze.app.root.ShizukuShell
+import com.samfreeze.app.root.ShizukuStatus
 import com.samfreeze.app.ui.theme.SamFreezeTheme
+import rikka.shizuku.Shizuku
 
 class MainActivity : ComponentActivity() {
 
@@ -83,13 +86,39 @@ class MainActivity : ComponentActivity() {
             override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
                 val app = application as SamFreezeApp
                 @Suppress("UNCHECKED_CAST")
-                return MainViewModel(app.packageRepository, app.preferencesRepository, app.rootShell, app.statsRepository, app.uadListRepository) as T
+                return MainViewModel(app.packageRepository, app.preferencesRepository, app.privilegeExecutor, app.statsRepository, app.uadListRepository) as T
             }
         }
     }
 
+    private val shizukuPermissionListener = Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
+        if (requestCode == ShizukuShell.REQUEST_CODE_SHIZUKU_PERMISSION) {
+            if (grantResult == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                viewModel.checkRoot()
+            } else {
+                viewModel.refreshShizukuStatus()
+            }
+        }
+    }
+
+    private val shizukuBinderReceivedListener = Shizuku.OnBinderReceivedListener {
+        viewModel.refreshShizukuStatus()
+        if (viewModel.state.value.rootState != RootState.AVAILABLE) {
+            viewModel.checkRoot()
+        }
+    }
+
+    private val shizukuBinderDeadListener = Shizuku.OnBinderDeadListener {
+        viewModel.refreshShizukuStatus()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        try {
+            Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
+            Shizuku.addBinderReceivedListenerSticky(shizukuBinderReceivedListener)
+            Shizuku.addBinderDeadListener(shizukuBinderDeadListener)
+        } catch (_: Throwable) {}
         setContent {
             val app = application as SamFreezeApp
             val appTheme = com.samfreeze.app.ui.theme.rememberAppTheme(app.preferencesRepository)
@@ -110,7 +139,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        viewModel.refreshShizukuStatus()
         viewModel.refresh()
+    }
+
+    override fun onDestroy() {
+        try {
+            Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
+            Shizuku.removeBinderReceivedListener(shizukuBinderReceivedListener)
+            Shizuku.removeBinderDeadListener(shizukuBinderDeadListener)
+        } catch (_: Throwable) {}
+        super.onDestroy()
     }
 }
 
@@ -199,7 +238,11 @@ fun MainScreen(
             } else {
             when (state.rootState) {
                 RootState.CHECKING -> LoadingBlock(stringResource(R.string.checking_root))
-                RootState.UNAVAILABLE -> RootUnavailableBlock(onRetry = { viewModel.checkRoot() })
+                RootState.UNAVAILABLE -> RootUnavailableBlock(
+                    shizukuStatus = state.shizukuStatus,
+                    onRetry = { viewModel.checkRoot() },
+                    onRequestShizuku = { viewModel.requestShizukuPermission() }
+                )
                 RootState.AVAILABLE -> {
                     CollapsingHeaderLayout(
                         modifier = Modifier.fillMaxSize(),
@@ -938,7 +981,11 @@ private fun LoadingBlock(text: String) {
 }
 
 @Composable
-private fun RootUnavailableBlock(onRetry: () -> Unit) {
+private fun RootUnavailableBlock(
+    shizukuStatus: ShizukuStatus,
+    onRetry: () -> Unit,
+    onRequestShizuku: () -> Unit
+) {
     Column(
         modifier = Modifier.fillMaxSize().padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -963,7 +1010,15 @@ private fun RootUnavailableBlock(onRetry: () -> Unit) {
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
         Spacer(Modifier.height(24.dp))
-        Button(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
+        if (shizukuStatus == ShizukuStatus.PERMISSION_REQUIRED) {
+            Button(onClick = onRequestShizuku) {
+                Text(stringResource(R.string.shizuku_request_permission))
+            }
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
+        } else {
+            Button(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
+        }
     }
 }
 

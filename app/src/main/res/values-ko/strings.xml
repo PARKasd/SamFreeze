@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SamFreeze</string>
+
+    <!-- Root & Shizuku -->
+    <string name="checking_root">루트 / Shizuku 권한 확인 중…</string>
+    <string name="root_access">루트 권한 활성화됨</string>
+    <string name="root_unavailable">루트 또는 Shizuku를 사용할 수 없습니다</string>
+    <string name="root_required_title">루트 또는 Shizuku 권한 필요</string>
+    <string name="root_required_body">앱을 동결하거나 해제하려면 루트 권한 또는 Shizuku(무선 디버깅/ADB)가 필요합니다. 루트 관리자에서 권한을 허용하거나 Shizuku를 실행한 뒤 권한을 허용해 주세요.</string>
+    <string name="try_again">다시 시도</string>
+    <string name="test_root_access">루트 권한 테스트</string>
+    <string name="root_test_success">루트 권한이 정상 작동합니다.</string>
+    <string name="root_test_failure">루트 권한을 확인할 수 없습니다. 루트 관리자의 허용 목록을 확인하세요.</string>
+
+    <string name="execution_mode_section">실행 모드 (루트 / Shizuku)</string>
+    <string name="execution_mode_title">권한 백엔드 선택</string>
+    <string name="execution_mode_desc">자동 모드는 루트를 우선 사용하며, 비루팅 기기에서는 Shizuku로 자동 전환합니다.</string>
+    <string name="mode_auto">자동</string>
+    <string name="mode_root">루트</string>
+    <string name="mode_shizuku">Shizuku</string>
+    <string name="active_backend_status">현재 활성 백엔드</string>
+    <string name="backend_active_root">루트 (su) 사용 중</string>
+    <string name="backend_active_shizuku">Shizuku (비루팅) 사용 중</string>
+    <string name="shizuku_status_title">Shizuku 상태</string>
+    <string name="shizuku_status_granted">실행 중 · 권한 허용됨</string>
+    <string name="shizuku_status_permission_required">실행 중 · 권한 허용 필요</string>
+    <string name="shizuku_status_not_running">실행되지 않음 (Shizuku 앱을 먼저 실행하세요)</string>
+    <string name="shizuku_request_permission">Shizuku 권한 허용</string>
+    <string name="shizuku_grant_short">허용</string>
+
+    <!-- Main UI -->
+    <string name="refresh">새로고침</string>
+    <string name="settings">설정</string>
+    <string name="search_hint">검색</string>
+    <string name="filter_user">사용자</string>
+    <string name="filter_system">시스템</string>
+    <string name="filter_all">전체</string>
+    <string name="filter_frozen">동결됨</string>
+    <string name="filter_selected">선택됨</string>
+    <string name="filter_running">실행 중</string>
+    <string name="loading_apps">앱 목록 불러오는 중…</string>
+    <string name="active">활성</string>
+    <string name="frozen">동결</string>
+    <string name="unknown_state">알 수 없음</string>
+    <string name="sort_by">정렬 기준</string>
+    <string name="sort_name_az">이름 오름차순</string>
+    <string name="sort_name_za">이름 내림차순</string>
+    <string name="source_samsung">Samsung</string>
+    <string name="source_google">Google</string>
+    <string name="source_aosp">AOSP</string>
+
+    <!-- Empty states -->
+    <string name="no_apps_found">앱이 없습니다</string>
+    <string name="no_results_for">\"%1$s\"과(와) 일치하는 앱이 없습니다</string>
+    <string name="no_frozen_apps">동결된 앱이 없습니다</string>
+
+    <!-- Freeze confirmation (single app) -->
+    <string name="freeze_confirm_title">이 앱을 동결할까요?</string>
+    <string name="freeze_confirm_body">%1$s 앱은 해제할 때까지 비활성화됩니다. 앱은 삭제되지 않으며 데이터도 그대로 유지됩니다.</string>
+    <string name="freeze_application_short">동결</string>
+
+    <!-- Multi-select -->
+    <string name="n_selected">%1$d개 선택됨</string>
+    <string name="freeze_selected">동결</string>
+    <string name="unfreeze_selected">해제</string>
+    <string name="force_stop_selected">선택 항목 강제 중지</string>
+    <string name="cancel">취소</string>
+    <string name="processing">처리 중</string>
+    <string name="processing_n_of_n">%1$d / %2$d 처리 중…</string>
+    <string name="batch_complete">일괄 처리 완료</string>
+    <string name="apps_processed">%1$d개 앱 처리됨</string>
+    <string name="n_successful">성공 %1$d개</string>
+    <string name="n_failed">실패 %1$d개</string>
+
+    <!-- Unfreeze all -->
+    <string name="unfreeze_all">모두 동결 해제</string>
+    <string name="unfreeze_all_confirm">현재 동결된 모든 앱을 해제합니다. 계속할까요?</string>
+
+    <!-- Errors -->
+    <string name="ok">확인</string>
+    <string name="close">닫기</string>
+    <string name="unknown_error">알 수 없는 오류가 발생했습니다.</string>
+    <string name="error_protected_freeze">보호된 시스템 패키지는 동결할 수 없습니다.</string>
+    <string name="error_unable_to_freeze">이 앱을 동결할 수 없습니다.</string>
+    <string name="error_unable_to_unfreeze">이 앱의 동결을 해제할 수 없습니다.</string>
+    <string name="error_protected_uninstall">보호된 시스템 패키지는 제거할 수 없습니다.</string>
+    <string name="error_unable_to_uninstall">이 앱을 제거할 수 없습니다.</string>
+
+    <!-- App details -->
+    <string name="back">뒤로</string>
+    <string name="favorite">즐겨찾기</string>
+    <string name="status">상태</string>
+    <string name="type">유형</string>
+    <string name="version">버전</string>
+    <string name="uid">UID</string>
+    <string name="currently_running">현재 실행 중</string>
+    <string name="storage_size">저장 공간 크기</string>
+    <string name="apk_path">APK 경로</string>
+    <string name="yes">예</string>
+    <string name="no">아니요</string>
+    <string name="system_application">시스템 앱</string>
+    <string name="user_application">사용자 앱</string>
+    <string name="freeze_application">앱 동결</string>
+    <string name="unfreeze_application">동결 해제</string>
+    <string name="open_application">앱 열기</string>
+    <string name="app_info">앱 정보</string>
+    <string name="force_stop">강제 중지</string>
+    <string name="force_stop_disclaimer">강제 중지는 실행 중인 프로세스만 종료합니다. 앱이 다시 시작될 수 있으므로 지속적으로 비활성화하려면 동결을 사용하세요.</string>
+    <string name="force_stop_confirm">이 앱의 실행 중인 모든 프로세스를 즉시 종료합니다. 동결과는 다릅니다.</string>
+    <string name="clear_cache">캐시 삭제</string>
+    <string name="clear_cache_confirm">이 앱의 캐시 파일만 삭제하며 데이터, 설정, 로그인 정보는 유지됩니다. 계속할까요?</string>
+    <string name="uninstall_soft">제거 (소프트)</string>
+    <string name="uninstall_soft_disclaimer">현재 사용자에서만 이 앱을 제거합니다. 시스템 파티션은 건드리지 않으며 재설치로 복구할 수 있습니다.</string>
+    <string name="uninstall_confirm_body">현재 사용자에서 이 앱을 제거합니다. 재설치로 복구할 수 있지만 동결보다 강한 작업입니다. 계속할까요?</string>
+
+    <!-- Freeze levels -->
+    <string name="freeze_levels">동결 안전 등급</string>
+    <string name="level_recommended">권장</string>
+    <string name="level_recommended_desc">안전함. 블로트웨어, 중복 앱, 사용하지 않는 제조사 부가 앱 등 동결해도 무방한 항목입니다.</string>
+    <string name="level_advanced">고급</string>
+    <string name="level_advanced_desc">대체로 안전하지만 사용 중인 일부 기능이 사라질 수 있습니다. 설명을 먼저 확인하세요.</string>
+    <string name="level_expert">전문가</string>
+    <string name="level_expert_desc">특정 기능(카메라 부가기능, 통신사 서비스, 오버레이 등)이 작동하지 않을 수 있습니다.</string>
+    <string name="level_unsafe">위험</string>
+    <string name="level_unsafe_desc">핵심 시스템 패키지입니다. 동결 시 부트루프나 기기 오류가 발생할 수 있으므로 주의하세요.</string>
+    <string name="level_apps_matched">설치된 앱 %1$d개 일치</string>
+    <string name="level_no_matches">이 등급에 해당하는 설치된 앱이 없습니다.</string>
+    <string name="level_description_title">설명:</string>
+    <string name="level_source">출처: %1$s</string>
+
+    <!-- Settings -->
+    <string name="appearance">화면</string>
+    <string name="theme_system">시스템</string>
+    <string name="theme_light">라이트</string>
+    <string name="theme_dark">다크</string>
+    <string name="app_display_and_behavior">표시 및 동작</string>
+    <string name="advanced_and_bulk">고급 설정 및 일괄 작업</string>
+    <string name="show_package_names">패키지 이름 표시</string>
+    <string name="show_risk_dots">위험도 점 표시</string>
+    <string name="behavior">동작</string>
+    <string name="confirm_before_freeze">앱 동결 전 확인</string>
+    <string name="refresh_on_resume">앱 복귀 시 상태 새로고침</string>
+    <string name="root">루트</string>
+    <string name="root_status">루트 상태</string>
+    <string name="advanced_settings">고급 설정</string>
+    <string name="enable_uninstall_option">앱 제거 옵션 활성화</string>
+    <string name="enable_uninstall_desc">현재 사용자에서 앱 제거 허용</string>
+    <string name="backup_settings">백업 및 복원</string>
+    <string name="bulk_actions">일괄 작업</string>
+    <string name="tab_freeze">동결</string>
+    <string name="tab_quick_stop">빠른 중지</string>
+
+    <string name="community">커뮤니티</string>
+    <string name="telegram_channel">텔레그램</string>
+    <string name="github_repo">GitHub</string>
+    <string name="uad_credit_title">크레딧: UAD-NG</string>
+    <string name="uad_credit_desc">Universal Android Debloater Next Generation 프로젝트의 디블로트 목록 및 앱 설명 사용</string>
+    <string name="credits">크레딧</string>
+    <string name="credits_subtitle">이 앱을 가능하게 한 오픈소스 프로젝트</string>
+    <string name="credits_header">크레딧:</string>
+    <string name="credit_emad_name">Emad Hamid</string>
+    <string name="credit_emad_role">원작자 및 개발자</string>
+    <string name="credit_uad_name">UAD-NG</string>
+    <string name="credit_uad_role">Universal Android Debloater Next Generation 프로젝트의 디블로트 목록 및 앱 설명</string>
+    <string name="view_on_github">GitHub에서 보기</string>
+    <string name="update_debloat_list">디블로트 목록 업데이트</string>
+    <string name="update_debloat_list_short">목록 업데이트</string>
+    <string name="updating_list">최신 목록 다운로드 중…</string>
+    <string name="debloat_list_bundled_count">내장 목록, %1$d개 패키지</string>
+    <string name="debloat_list_count">알려진 패키지 %1$d개</string>
+    <string name="debloat_list_update_success">업데이트 완료, %1$d개 패키지 로드됨</string>
+    <string name="debloat_list_update_failed">목록을 다운로드할 수 없습니다. 네트워크 연결을 확인 후 다시 시도하세요.</string>
+
+    <string name="quick_stop_list">빠른 중지 목록</string>
+    <string name="quick_stop_list_desc">강제 중지할 앱을 선택하세요. 홈 화면 위젯을 사용해 선택한 앱을 한 번에 강제 중지할 수 있습니다.</string>
+    <string name="manage_quick_stop_list">빠른 중지 목록 관리</string>
+    <string name="n_in_quick_stop_list">목록에 %1$d개</string>
+    <string name="force_stop_list">강제 중지</string>
+    <string name="force_stop_list_confirm">빠른 중지 목록의 %1$d개 앱을 모두 강제 중지할까요?</string>
+    <string name="widget_force_stop">강제 중지</string>
+    <string name="widget_stopped_n">%1$d개 앱 중지됨</string>
+    <string name="widget_list_empty">빠른 중지 목록이 비어 있습니다. 설정에서 앱을 추가하세요</string>
+    <string name="widget_no_root">루트 권한이 없습니다</string>
+    <string name="widget_no_access">루트 또는 Shizuku 권한이 없습니다</string>
+    <string name="backup_export">설정 백업 내보내기</string>
+    <string name="backup_export_desc">동결된 앱과 빠른 중지 목록을 JSON 파일로 저장합니다</string>
+    <string name="backup_import">설정 백업 가져오기</string>
+    <string name="backup_import_desc">백업된 앱을 다시 동결하고 빠른 중지 목록을 복원합니다.</string>
+    <string name="import_success">%1$d개 항목을 복원했습니다.</string>
+    <string name="import_failed">백업 파일을 읽을 수 없습니다.</string>
+
+    <!-- Cache -->
+    <string name="cache">캐시</string>
+    <string name="clear_all_caches_now">모든 앱 캐시 지금 삭제</string>
+    <string name="clear_all_caches_desc">설치된 모든 앱의 캐시 파일만 삭제합니다. 데이터나 로그인 정보는 유지됩니다.</string>
+    <string name="clear_all_caches_confirm">설치된 모든 앱의 캐시 파일을 삭제합니다. 앱 데이터, 설정, 로그인 정보는 삭제되지 않습니다. 계속할까요?</string>
+    <string name="cache_cleared">완료되었습니다.</string>
+    <string name="cache_cleared_amount">%1$s 확보됨</string>
+    <string name="cache_nothing_to_clear">삭제할 캐시가 없습니다.</string>
+    <string name="cache_clear_failed">캐시를 삭제할 수 없습니다. 권한을 확인하세요.</string>
+    <string name="auto_clear_cache">자동 캐시 삭제</string>
+    <string name="auto_clear_interval">실행 주기</string>
+    <string name="match_device_theme">기기 테마에 맞추기</string>
+    <string name="backup_not_ready">앱 목록 로딩이 완료될 때까지 기다려 주세요 (루트 또는 Shizuku 필요).</string>
+    <string name="backup_saved">백업 저장됨: 동결 %1$d개, 빠른 중지 %2$d개.</string>
+    <string name="backup_write_failed">백업 파일을 저장할 수 없습니다.</string>
+
+    <!-- App Freeze Toggle Widget -->
+    <string name="widget_app_freeze_title">앱 동결 토글</string>
+    <string name="widget_app_freeze_desc">선택한 앱의 동결 / 해제를 원탭으로 전환합니다</string>
+    <string name="widget_app_freeze_tap_to_setup">앱 선택</string>
+    <string name="widget_status_setup">설정</string>
+    <string name="widget_status_removed">삭제됨</string>
+    <string name="widget_select_app_title">위젯에 연결할 앱 선택</string>
+    <string name="widget_app_frozen_toast">%1$s 동결됨</string>
+    <string name="widget_app_unfrozen_toast">%1$s 동결 해제됨</string>
+    <string name="widget_app_uninstalled">앱이 더 이상 설치되어 있지 않습니다. 탭하여 다른 앱을 선택하세요.</string>
+    <string name="widget_app_protected">보호된 패키지는 동결할 수 없습니다.</string>
+</resources>

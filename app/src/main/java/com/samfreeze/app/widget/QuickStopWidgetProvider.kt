@@ -9,6 +9,7 @@ import android.widget.RemoteViews
 import android.widget.Toast
 import com.samfreeze.app.R
 import com.samfreeze.app.SamFreezeApp
+import com.samfreeze.app.root.ActiveBackend
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -43,10 +44,10 @@ class QuickStopWidgetProvider : AppWidgetProvider() {
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val ok = appCtx.rootShell.checkRoot()
+                val ok = appCtx.privilegeExecutor.checkAvailability() != ActiveBackend.NONE
                 if (!ok) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, context.getString(R.string.widget_no_root), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.widget_no_access), Toast.LENGTH_SHORT).show()
                     }
                     return@launch
                 }

@@ -2,16 +2,32 @@
 <resources>
     <string name="app_name">SamFreeze</string>
 
-    <!-- Root -->
-    <string name="checking_root">Checking root access…</string>
-    <string name="root_access">Yay, we have root 🤝💪</string>
-    <string name="root_unavailable">Oops, no root permissions buddy 🤦🤷</string>
-    <string name="root_required_title">Root access required</string>
-    <string name="root_required_body">SamFreeze needs root access to freeze and unfreeze applications. Please grant root permission to this app in your root manager.</string>
+    <!-- Root & Shizuku -->
+    <string name="checking_root">Checking Root / Shizuku access…</string>
+    <string name="root_access">Root access active</string>
+    <string name="root_unavailable">Neither Root nor Shizuku is available</string>
+    <string name="root_required_title">Root or Shizuku required</string>
+    <string name="root_required_body">SamFreeze needs Root access or Shizuku (via Wireless Debugging / ADB) to freeze and unfreeze applications. Grant permission in your root manager or start Shizuku and grant access.</string>
     <string name="try_again">TRY AGAIN</string>
     <string name="test_root_access">Test root access</string>
     <string name="root_test_success">Root access is working.</string>
     <string name="root_test_failure">Root access could not be verified. Check your root manager\'s grant list.</string>
+
+    <string name="execution_mode_section">Access Mode (Root / Shizuku)</string>
+    <string name="execution_mode_title">Execution mode</string>
+    <string name="execution_mode_desc">Auto uses Root first and falls back to Shizuku on non-rooted devices.</string>
+    <string name="mode_auto">Auto</string>
+    <string name="mode_root">Root</string>
+    <string name="mode_shizuku">Shizuku</string>
+    <string name="active_backend_status">Active backend</string>
+    <string name="backend_active_root">Root (su) active</string>
+    <string name="backend_active_shizuku">Shizuku (non-root) active</string>
+    <string name="shizuku_status_title">Shizuku status</string>
+    <string name="shizuku_status_granted">Running · Permission granted</string>
+    <string name="shizuku_status_permission_required">Running · Permission required</string>
+    <string name="shizuku_status_not_running">Not running (start Shizuku app first)</string>
+    <string name="shizuku_request_permission">GRANT SHIZUKU PERMISSION</string>
+    <string name="shizuku_grant_short">Grant</string>
 
     <!-- Main UI -->
     <string name="refresh">Refresh</string>
@@ -65,6 +81,11 @@
     <string name="ok">OK</string>
     <string name="close">CLOSE</string>
     <string name="unknown_error">An unknown error occurred.</string>
+    <string name="error_protected_freeze">This package is protected and cannot be frozen.</string>
+    <string name="error_unable_to_freeze">Unable to freeze this application.</string>
+    <string name="error_unable_to_unfreeze">Unable to unfreeze this application.</string>
+    <string name="error_protected_uninstall">This package is protected and cannot be uninstalled.</string>
+    <string name="error_unable_to_uninstall">Unable to uninstall this application.</string>
 
     <!-- App details -->
     <string name="back">Back</string>
@@ -161,6 +182,7 @@
     <string name="widget_stopped_n">Stopped %1$d app(s)</string>
     <string name="widget_list_empty">Quick Stop list is empty. Add apps in Settings</string>
     <string name="widget_no_root">Root not available</string>
+    <string name="widget_no_access">Root or Shizuku is not available</string>
     <string name="backup_export">Export settings backup</string>
     <string name="backup_export_desc">Saves your frozen apps and Quick Stop list as a JSON file</string>
     <string name="backup_import">Import settings backup</string>
@@ -180,7 +202,19 @@
     <string name="auto_clear_cache">Auto-clear cache</string>
     <string name="auto_clear_interval">Frequency</string>
     <string name="match_device_theme">Match device theme</string>
-    <string name="backup_not_ready">Wait for the app list to finish loading (root required).</string>
+    <string name="backup_not_ready">Wait for the app list to finish loading (Root or Shizuku required).</string>
     <string name="backup_saved">Backup saved: %1$d frozen, %2$d in Quick Stop.</string>
     <string name="backup_write_failed">Could not write the backup file.</string>
+
+    <!-- App Freeze Toggle Widget -->
+    <string name="widget_app_freeze_title">App Freeze Toggle</string>
+    <string name="widget_app_freeze_desc">Tap to toggle Freeze / Unfreeze for a selected app</string>
+    <string name="widget_app_freeze_tap_to_setup">Select App</string>
+    <string name="widget_status_setup">SETUP</string>
+    <string name="widget_status_removed">REMOVED</string>
+    <string name="widget_select_app_title">Select App for Widget</string>
+    <string name="widget_app_frozen_toast">%1$s frozen</string>
+    <string name="widget_app_unfrozen_toast">%1$s unfrozen</string>
+    <string name="widget_app_uninstalled">App is no longer installed. Tap to pick another app.</string>
+    <string name="widget_app_protected">This package is protected and cannot be frozen.</string>
 </resources>
