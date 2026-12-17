@@ -39,7 +39,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 private const val REPO_URL = "https://github.com/PARKasd/SamFreeze"
-private const val TELEGRAM_URL = "https://t.me/Samfreeze"
 private const val GITHUB_PROFILE_URL = "https://github.com/PARKasd"
 private const val UAD_REPO_URL = "https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation"
 
@@ -263,22 +262,6 @@ fun SettingsTabContent(viewModel: MainViewModel) {
                             .defaultMinSize(minHeight = SettingsRowMinHeight)
                             .clickable {
                                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(REPO_URL)))
-                            }
-                    )
-                    GroupDivider()
-                    ListItem(
-                        headlineContent = { Text(stringResource(R.string.telegram_channel)) },
-                        leadingContent = {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_telegram),
-                                contentDescription = null
-                            )
-                        },
-                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = SettingsRowMinHeight)
-                            .clickable {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(TELEGRAM_URL)))
                             }
                     )
                     GroupDivider()

@@ -152,7 +152,6 @@
     <string name="tab_quick_stop">빠른 중지</string>
 
     <string name="community">커뮤니티</string>
-    <string name="telegram_channel">텔레그램</string>
     <string name="github_repo">GitHub</string>
     <string name="uad_credit_title">크레딧: UAD-NG</string>
     <string name="uad_credit_desc">Universal Android Debloater Next Generation 프로젝트의 디블로트 목록 및 앱 설명 사용</string>
