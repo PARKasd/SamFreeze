@@ -159,8 +159,8 @@
     <string name="credits">크레딧</string>
     <string name="credits_subtitle">이 앱을 가능하게 한 오픈소스 프로젝트</string>
     <string name="credits_header">크레딧:</string>
-    <string name="credit_emad_name">Emad Hamid</string>
-    <string name="credit_emad_role">원작자 및 개발자</string>
+    <string name="credit_author_name">PARKasd</string>
+    <string name="credit_author_role">원작자 및 개발자</string>
     <string name="credit_uad_name">UAD-NG</string>
     <string name="credit_uad_role">Universal Android Debloater Next Generation 프로젝트의 디블로트 목록 및 앱 설명</string>
     <string name="view_on_github">GitHub에서 보기</string>

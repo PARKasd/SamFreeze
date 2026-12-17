@@ -44,7 +44,7 @@ built, so they can be added later without restructuring the app — see
   (`du` for size, `dumpsys meminfo` for RAM, and RAM is only ever queried
   for apps already known to be running).
 - Small **Samsung / Google / AOSP** source label per app.
-- Footer: "Made with love 🤍 by Emad", tap to open the repo.
+- Footer: "Made with love 🤍 by PARKasd", tap to open the repo.
 
 ## What it does
 

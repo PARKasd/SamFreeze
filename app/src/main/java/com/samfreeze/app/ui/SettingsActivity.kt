@@ -38,9 +38,9 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-private const val REPO_URL = "https://github.com/emadhamid7/SamFreeze"
+private const val REPO_URL = "https://github.com/PARKasd/SamFreeze"
 private const val TELEGRAM_URL = "https://t.me/Samfreeze"
-private const val GITHUB_PROFILE_URL = "https://github.com/emadhamid7"
+private const val GITHUB_PROFILE_URL = "https://github.com/PARKasd"
 private const val UAD_REPO_URL = "https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation"
 
 // Shared layout constants so every card/row in Settings has identical
@@ -393,7 +393,7 @@ fun SettingsTabContent(viewModel: MainViewModel) {
             item { Spacer(Modifier.height(20.dp)) }
             item {
                 Text(
-                    "Made with 🤍 by Emad",
+                    "Made with 🤍 by PARKasd",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -435,8 +435,8 @@ fun SettingsTabContent(viewModel: MainViewModel) {
                     Spacer(Modifier.height(16.dp))
 
                     CreditEntry(
-                        name = stringResource(R.string.credit_emad_name),
-                        role = stringResource(R.string.credit_emad_role),
+                        name = stringResource(R.string.credit_author_name),
+                        role = stringResource(R.string.credit_author_role),
                         onClick = {
                             showCreditsDialog = false
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(GITHUB_PROFILE_URL)))
