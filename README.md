@@ -1,207 +1,97 @@
-# SamFreeze (MVP)
+# SamFreeze
 
-A standalone, offline, root-based Android utility that lets users on rooted
-devices **freeze** (disable) and **unfreeze** (re-enable) installed
-applications without uninstalling them or touching `/system`. Built for
-Samsung One UI / Exynos devices but works on any rooted Android 8.0+ (API 26+)
-device with a working `su` (KernelSU, KernelSU-Next, Magisk, APatch, etc).
+An Android app to **freeze** (disable) and **unfreeze** (re-enable) installed apps without uninstalling them or touching `/system`. Freezing runs through **Root** or **Shizuku**, and two home-screen widgets let you toggle an app's frozen state or force-stop a group of apps in one tap.
 
-This is a deliberately scoped **MVP**: it implements the core freeze/unfreeze
-loop end-to-end, reliably, with the safety rails called out in the spec
-(protected packages, no arbitrary shell execution, no partition writes).
-Profiles, boot automation, favorites-as-a-full-feature, import/export, and a
-Quick Settings tile are intentionally left as architectural stubs / not yet
-built, so they can be added later without restructuring the app — see
-"What's deliberately not in this build" below.
+SamFreeze is built for Samsung One UI devices but works on any Android 8.0+ device with a supported root solution or Shizuku.
 
-## What's new in this revision
+## Features
 
-- **Rebranded** com.freeze.manager → `com.samfreeze.app`, teal/slate-blue
-  palette (no more Android-default blue, no dynamic/wallpaper color).
-- **Freeze levels**: Basic / Adequate / Hardcore presets (package lists
-  currently empty placeholders — see `util/LevelPackageLists.kt`, ready
-  for the real Samsung package names), plus a user-built **Custom** list
-  and an **Everything** mode. Every level, including Everything, still
-  respects the hidden safety list and requires a confirmation dialog
-  showing exactly how many apps it will touch before doing anything.
-- **Hidden safety list** replaces the old visible "Protected packages"
-  settings screen — those packages are now excluded from every list
-  entirely (never shown, locked or otherwise) rather than displayed with
-  a lock icon. Still fully enforced client-side before any root command.
-- **Unfreeze All** panic button in the main menu.
-- **Main menu reordered**: User → System → All → Frozen (rightmost).
-- **Toggle direction fixed**: switch ON = frozen, switch OFF = active.
-- Settings: removed the non-functional "Show system apps" toggle, fixed
-  "Show package names" (was stored but never applied) and "Confirm
-  before freezing" (now defaults OFF, actually gates the freeze action).
-- **Advanced settings**: an opt-in soft-uninstall button on the app
-  details screen (current-user only, never touches a partition — the
-  erofs/ext4 check on `/system` is informational, not a gate), a
-  settings-only backup export/import (JSON via Storage Access Framework —
-  never touches app data), and a one-tap diagnostic-log-to-clipboard
-  button.
-- **Sort by storage size / RAM (PSS)** — computed on demand via root
-  (`du` for size, `dumpsys meminfo` for RAM, and RAM is only ever queried
-  for apps already known to be running).
-- Small **Samsung / Google / AOSP** source label per app.
-- Footer: "Made with love 🤍 by PARKasd", tap to open the repo.
+### Freeze & Unfreeze
+- Lists every installed app (user and system), with live state read directly from `PackageManager` — so it stays correct after reboots, system updates, or changes made by other tools.
+- Freeze = `pm disable-user --user 0 <package>`, unfreeze = `pm enable --user 0 <package>`. The app stays installed and its data is left untouched.
+- Search by app name or package name, and filter by **User**, **System**, **All**, or **Frozen**.
+- Multi-select for batch freeze / unfreeze, with progress and a success/failure summary, plus an **Unfreeze All** action.
+- App details screen: status, type, version, UID, whether it is currently running, storage size, APK path, freeze/unfreeze, open app, system App Info, force stop, per-app cache clear, and an optional soft uninstall for the current user (off by default).
+- Star favorites from the app details screen; Settings offers package-name display, risk-level dots, confirm-before-freeze, and refresh-on-resume toggles.
 
-## What it does
+### Root & Shizuku
+- **Root** via `su` (Magisk, KernelSU, KernelSU-Next, APatch, etc.), using one persistent shell for speed and safety.
+- **Official Shizuku support** through the official `dev.rikka.shizuku` API and a user service, for devices without root (Shizuku started via Wireless Debugging / ADB).
+- Settings → **Execution mode**: **Auto** (prefers Root and falls back to Shizuku), **Root**, or **Shizuku**. The active backend and Shizuku status (not running / permission required / granted) are shown in Settings, with a button to request Shizuku permission.
 
-- Detects root via `su -c id`, with a clear "Root access required" screen
-  and retry if unavailable — never crashes if `su` is missing.
-- Lists **every** installed application (not just launchable ones), with
-  icon, label, package name, system/user flag, and live enabled/disabled
-  state read straight from `PackageManager.getApplicationEnabledSetting()`
-  — never from a local cache — so it's always correct after reboots,
-  system updates, or another tool changing state.
-- Freeze = `pm disable-user --user 0 <package>`
-  Unfreeze = `pm enable --user 0 <package>`
-  Both run through a single persistent `su` shell (`RootShell`), off the
-  main thread, and the UI re-queries actual state after every operation.
-- Search (name + package), filters (All / User / System / Frozen),
-  favorites, and sorting.
-- Multi-select with batch freeze/unfreeze, progress dialog, and a
-  success/failure summary.
-- A built-in, expandable **protected package** list (SystemUI, Settings,
-  package installer, permission controller, the launcher) that blocks the
-  freeze command before it's ever executed — with an explicit
-  "removing protection could brick your device" warning before a critical
-  default can be unprotected.
-- App details screen: status, type, version, UID, freeze/unfreeze,
-  open app, native "App info" screen, and a clearly-labeled force-stop
-  that's explicit about **not** being the same thing as freezing.
-- Settings: theme (system/light/dark), display toggles, confirm-before-
-  freezing-system-apps, refresh-on-resume, root status/test, and the
-  protected-packages manager.
-- Zero permissions beyond `QUERY_ALL_PACKAGES` (needed to see all system
-  apps on API 33+) and an inert `RECEIVE_BOOT_COMPLETED` stub. **No
-  INTERNET permission at all** — nothing here can phone home.
+### Freeze Levels (UAD-NG)
+- **Freeze Levels** screen groups installed apps by [Universal Android Debloater Next Generation](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) removal-safety ratings: **Recommended**, **Advanced**, **Expert**, and **Unsafe**.
+- Each package comes with a description of what it does, so you can decide before freezing. Apps in a level can be frozen in batch.
+- A bundled snapshot works offline; **Update debloat list** in the Freeze Levels screen downloads the latest UAD-NG list from GitHub when you ask for it.
 
-## Why it's safe
+### Home-Screen Widgets
+- **App Freeze Toggle widget** — bind one app to a 1×1 home-screen tile (chosen in a searchable configuration screen when the widget is placed, and reconfigurable later). Tapping the tile freezes or unfreezes that app, with **ACTIVE** / **FROZEN** badges and error states if the app is removed or protected.
+- **Force Stop widget** — one tap runs your **Quick Stop list** and force-stops all apps in it in bulk, without opening the app.
 
-- **No generic shell.** `RootShell.execute()` is a plumbing class; the only
-  place that ever builds a command string is `root/Commands.kt`, and every
-  function there validates its package-name argument against
-  `PackageUtils.isValidPackageName()` (a strict
-  `^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$` check) before it's
-  allowed anywhere near `su`. There's no "run arbitrary command" entry
-  point anywhere in the app.
-- **Protected packages are checked before the command is built**, not after
-  — a protected package never reaches `RootShell` at all.
-- **State is always re-verified**, never assumed. After every freeze/unfreeze
-  (single or batch), the app re-reads `getApplicationEnabledSetting()`
-  before updating the UI, so a failed or partially-applied command can
-  never leave the UI showing a false status.
+### Quick Stop
+- The **Quick Stop** tab lets you build a persistent list of apps to force-stop in bulk, with filters for **Running**, **User**, **System**, and **Selected** apps.
+- Force-stopping only stops running processes; it is not the same as freezing, and the app explains the difference.
 
-## Architecture
+### Backup & Restore
+- Export your frozen-app list and Quick Stop list to a JSON file, and import it later to restore them. Uses the system file picker (Storage Access Framework) and never touches app data.
 
-```
-app/src/main/java/com/freeze/manager/
-├── root/
-│   ├── RootShell.kt        — persistent su process, timeout handling, retry-once-on-death
-│   ├── Commands.kt          — the ONLY place shell strings are built; validates every arg
-│   ├── RootResult.kt        — success/exitCode/stdout/stderr result type
-│   └── BootCompletedReceiver.kt  — registered, currently a no-op stub (see below)
-├── model/
-│   └── AppInfo.kt           — AppInfo, AppState, AppFilter, SortOrder
-├── data/
-│   ├── PackageRepository.kt — PackageManager discovery + state resolution + freeze/unfreeze
-│   └── PreferencesRepository.kt — DataStore-backed favorites/protection-overrides/settings
-├── util/
-│   ├── PackageUtils.kt      — strict package-name validation
-│   └── ProtectedPackages.kt — expandable default protection set
-└── ui/
-    ├── MainActivity.kt + MainViewModel.kt — list, search, filters, multi-select
-    ├── AppDetailsActivity.kt — per-app detail/actions screen
-    ├── SettingsActivity.kt   — settings + protected-packages manager
-    └── theme/                — Material 3 theme, light/dark/dynamic color
-```
+### Appearance & Language
+- Light, dark, or match-device theme, in a clean Material 3 / Samsung-style interface.
+- **English, Korean, and Japanese** UI.
 
-`SamFreezeApp` (the `Application` subclass) owns the single
-`RootShell`/`PackageRepository`/`PreferencesRepository` instances and hands
-them to each Activity's `MainViewModel` via a simple `ViewModelProvider.Factory`
-— no DI framework needed for an app this size.
+## Safety
 
-## How root execution works
+- **Protected packages are hidden and hard-blocked.** Critical system packages (SystemUI, Settings, package installer, permission controllers, `android`, the active launcher) never appear in any list and are rejected before a command is built.
+- **No arbitrary shell.** Every shell command is constructed in one file (`root/Commands.kt`), and each package name is validated against a strict package-name pattern before it can reach `su` or Shizuku.
+- **State is always re-verified.** After each operation, the app re-reads the actual enabled state from `PackageManager` instead of assuming the command worked.
+- **Nothing phones home.** There is no telemetry or analytics. The app declares `INTERNET` only for the optional, user-initiated UAD-NG debloat-list download in the Freeze Levels screen; app backups are stored wherever you choose.
 
-`RootShell` starts one `su` process and keeps its stdin/stdout/stderr streams
-open (cheaper than spawning `su -c "..."` per command). Each call writes the
-command followed by two `echo` sentinels carrying a unique marker + exit
-code, so the reader knows exactly where that command's output ends even
-with multi-line stdout. Every call has a timeout (`withTimeoutOrNull`); on
-timeout or a dead process, the shell is torn down and restarted once
-automatically. All of this runs on `Dispatchers.IO`, guarded by a `Mutex` so
-concurrent calls (e.g. during a batch operation) queue safely instead of
-corrupting the shared stream.
+## Requirements
 
-## How package-state detection works
+- Android 8.0 (API 26) or newer
+- One of:
+  - Root access via Magisk, KernelSU, KernelSU-Next, APatch, or another `su` provider
+  - [Shizuku](https://shizuku.rikka.app/) (started via Wireless Debugging / ADB) with permission granted to SamFreeze
 
-State is **never** inferred from what the app itself last did. Every read —
-on load, after an operation, on `onResume()`, on pull-to-refresh — calls
-`PackageManager.getApplicationEnabledSetting(pkg)` directly and maps
-`COMPONENT_ENABLED_STATE_ENABLED`/`DEFAULT` → `ACTIVE` and
-`DISABLED`/`DISABLED_USER`/`DISABLED_UNTIL_USED` → `FROZEN`. This is what
-makes the UI correct after a reboot, a system update, or another tool
-(including a future ROM's own settings) changing a package's state outside
-this app entirely.
+## Installation
 
-## What's deliberately not in this build
+Download the latest APK from [GitHub Releases](https://github.com/PARKasd/SamFreeze/releases).
 
-Per the spec's own "don't implement yet" list, and to keep the MVP small and
-reliable: freeze **profiles**, **boot automation** (the receiver is wired
-into the manifest and does nothing — flip it on later without a rewrite),
-**import/export**, a **Quick Settings tile**, and **home-screen shortcuts**.
-Favorites are implemented as real, persisted state (so the "Favorites"
-filter has something to show later) even though the filter chip for it
-isn't wired into the main filter row yet — one line in `FilterRow` to add it
-when you want it. None of these require restructuring `PackageRepository`,
-`RootShell`, or the protection system to add.
+> The v2.0.0 release APK (`SamFreeze-debug.apk`) is **debug-signed** (package `com.samfreeze.app.debug`) and is intended for testing; it will not upgrade over a release-signed install.
 
-## Building it
+## Building
 
-This is a standard Gradle/Kotlin project — open the `SamFreeze/` folder
-in Android Studio (Koala/2024.1+ recommended) and let it sync, or from a
-terminal with the Android SDK + JDK 17 installed:
+You need JDK 17 and the Android SDK (Platform 35, Build-Tools 35.x). The Gradle wrapper downloads Gradle 8.9 automatically.
 
 ```bash
-cd SamFreeze
 ./gradlew assembleDebug      # app/build/outputs/apk/debug/app-debug.apk
-./gradlew assembleRelease    # app/build/outputs/apk/release/app-release-unsigned.apk
+./gradlew assembleRelease    # requires signing env vars, see below
 ```
 
-> **Note on this delivery:** this sandbox has no Android SDK and no network
-> access, so I could not run Gradle here to produce compiled `.apk` files —
-> what's included is the complete, buildable source project. The first
-> `./gradlew` invocation will download the Gradle 8.7 distribution and the
-> Android/Kotlin Gradle plugins, so run it somewhere with internet access at
-> least once.
+- The debug build uses the application ID suffix `.debug` (`com.samfreeze.app.debug`).
+- The release build is minified with R8 and reads signing settings from environment variables (`KEYSTORE_FILE`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`). See `app/build.gradle.kts` for the `signingConfigs` block. Never commit a keystore.
+- A sample tag-triggered release workflow is included at `.github/release-workflow.yml.example`.
 
-To sign the release build, add your keystore info to
-`app/build.gradle.kts` under a `signingConfigs` block (omitted here since no
-keystore should ever be committed to source).
+## Project Structure
 
-### Minimum requirements to build
-- Android Studio Koala (2024.1.1) or newer, or command-line Gradle 8.7+
-- JDK 17
-- Android SDK Platform 35, Build-Tools 35.x
+```
+app/src/main/java/com/samfreeze/app/
+├── SamFreezeApp.kt          — Application subclass holding shared repositories
+├── root/                    — RootShell, ShizukuShell, PrivilegeExecutor, Commands, BootCompletedReceiver
+├── shizuku/                 — ShellUserService (Shizuku UserService)
+├── data/                    — PackageRepository, PreferencesRepository, UadListRepository, StatsRepository
+├── model/                   — AppInfo, FreezeLevel, UadPackageInfo
+├── util/                    — PackageUtils (name validation), ProtectedPackages
+├── ui/                      — MainActivity, AppDetailsActivity, LevelsActivity, SettingsActivity, theme
+├── widget/                  — App Freeze Toggle and Force Stop widget providers + config activity
+└── work/                    — CacheClearWorker (WorkManager)
+```
 
-### Runtime requirements (on the phone)
-- Android 8.0 (API 26) or newer
-- A working root solution (KernelSU, KernelSU-Next, Magisk, APatch, …) that
-  grants `su` to the app when it asks
-- Nothing else — no Termux, no ADB, no PC, no companion app
+## Credits
 
-## Testing checklist (matches the spec's Test 1–9)
+- Created and developed by [PARKasd](https://github.com/PARKasd)
+- Debloat list and package descriptions from [Universal Android Debloater Next Generation (UAD-NG)](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation)
 
-All nine scenarios from the spec are handled by the code paths described
-above: no-root shows the retry screen without crashing; root-available
-shows the ✓ status and loads the list; freezing/unfreezing a user app
-round-trips through `pm disable-user`/`pm enable` and updates the pill;
-state survives reboot because it's re-read from `PackageManager` on every
-launch; search matches both name and package; protected packages are
-blocked client-side before any command runs; multi-select batches with a
-progress dialog and a final success/fail count; and a `pm` rejection
-surfaces a non-crashing error dialog with the actual reason, while the UI
-re-syncs to the real state afterward rather than trusting the failed
-operation's intended outcome.
+---
+
+Made with 🤍 by [PARKasd](https://github.com/PARKasd) · [github.com/PARKasd/SamFreeze](https://github.com/PARKasd/SamFreeze)
