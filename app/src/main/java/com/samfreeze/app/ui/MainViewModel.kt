@@ -2,6 +2,8 @@ package com.samfreeze.app.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.samfreeze.app.data.OtaBlockInfo
+import com.samfreeze.app.data.OtaBlockResult
 import com.samfreeze.app.data.PackageRepository
 import com.samfreeze.app.data.PreferencesRepository
 import com.samfreeze.app.data.StatsRepository
@@ -36,6 +38,8 @@ data class MainUiState(
     val rootState: RootState = RootState.CHECKING,
     val activeBackend: ActiveBackend = ActiveBackend.NONE,
     val shizukuStatus: ShizukuStatus = ShizukuStatus.NOT_RUNNING,
+    val otaBlockInfo: OtaBlockInfo = OtaBlockInfo(),
+    val otaBlockBusy: Boolean = false,
     val apps: List<AppInfo> = emptyList(),
     val visibleApps: List<AppInfo> = emptyList(),
     val isLoading: Boolean = true,
@@ -61,6 +65,7 @@ class MainViewModel(
     val state: StateFlow<MainUiState> = _state.asStateFlow()
 
     init {
+        refreshOtaBlockStatus()
         checkRoot()
         observeFavorites()
     }
@@ -88,7 +93,8 @@ class MainViewModel(
             _state.value = _state.value.copy(
                 rootState = if (ok) RootState.AVAILABLE else RootState.UNAVAILABLE,
                 activeBackend = backend,
-                shizukuStatus = shizukuStatus
+                shizukuStatus = shizukuStatus,
+                otaBlockInfo = packageRepository.resolveOtaBlockStatus()
             )
             if (ok) loadApps()
         }
@@ -141,8 +147,44 @@ class MainViewModel(
         viewModelScope.launch {
             val current = _state.value.apps
             val updated = current.map { it.copy(state = packageRepository.resolveState(it.packageName)) }
-            val newState = _state.value.copy(apps = updated)
+            val newState = _state.value.copy(
+                apps = updated,
+                otaBlockInfo = packageRepository.resolveOtaBlockStatus()
+            )
             _state.value = newState.copy(visibleApps = applyFilters(newState))
+        }
+    }
+
+    fun refreshOtaBlockStatus() {
+        _state.value = _state.value.copy(otaBlockInfo = packageRepository.resolveOtaBlockStatus())
+    }
+
+    fun setOtaUpdateBlocked(block: Boolean, onResult: (OtaBlockResult) -> Unit) {
+        if (_state.value.otaBlockBusy) return
+        viewModelScope.launch {
+            _state.value = _state.value.copy(otaBlockBusy = true)
+            val result = packageRepository.setOtaUpdateBlocked(block)
+            val updatedInfo = when (result) {
+                is OtaBlockResult.Success -> result.info
+                is OtaBlockResult.NoPrivilege -> result.info
+                is OtaBlockResult.NotInstalled -> result.info
+                is OtaBlockResult.Failure -> result.info
+            }
+            val currentApps = _state.value.apps
+            val refreshedApps = if (currentApps.isNotEmpty()) {
+                val otaSet = PackageRepository.SAMSUNG_OTA_PACKAGES.toSet()
+                currentApps.map { app ->
+                    if (app.packageName in otaSet) app.copy(state = packageRepository.resolveState(app.packageName))
+                    else app
+                }
+            } else currentApps
+            val nextState = _state.value.copy(
+                apps = refreshedApps,
+                otaBlockInfo = updatedInfo,
+                otaBlockBusy = false
+            )
+            _state.value = nextState.copy(visibleApps = applyFilters(nextState))
+            onResult(result)
         }
     }
 

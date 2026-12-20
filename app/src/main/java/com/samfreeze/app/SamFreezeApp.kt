@@ -1,6 +1,7 @@
 package com.samfreeze.app
 
 import android.app.Application
+import com.samfreeze.app.data.CustomApkRepository
 import com.samfreeze.app.data.PackageRepository
 import com.samfreeze.app.data.PreferencesRepository
 import com.samfreeze.app.data.StatsRepository
@@ -24,6 +25,8 @@ class SamFreezeApp : Application() {
         private set
     lateinit var packageRepository: PackageRepository
         private set
+    lateinit var customApkRepository: CustomApkRepository
+        private set
     lateinit var preferencesRepository: PreferencesRepository
         private set
     lateinit var statsRepository: StatsRepository
@@ -40,6 +43,7 @@ class SamFreezeApp : Application() {
         shizukuShell = ShizukuShell(applicationContext)
         privilegeExecutor = PrivilegeExecutor(rootShell, shizukuShell, preferencesRepository)
         packageRepository = PackageRepository(applicationContext, privilegeExecutor)
+        customApkRepository = CustomApkRepository(applicationContext, privilegeExecutor, preferencesRepository)
         statsRepository = StatsRepository(privilegeExecutor)
         uadListRepository = UadListRepository(applicationContext)
 

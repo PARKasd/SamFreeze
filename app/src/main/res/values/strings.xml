@@ -216,4 +216,44 @@
     <string name="widget_app_unfrozen_toast">%1$s unfrozen</string>
     <string name="widget_app_uninstalled">App is no longer installed. Tap to pick another app.</string>
     <string name="widget_app_protected">This package is protected and cannot be frozen.</string>
+
+    <!-- Samsung OTA Update Block -->
+    <string name="ota_block_section">Samsung OTA Update Block</string>
+    <string name="ota_block_switch_title">Block OTA updates</string>
+    <string name="ota_block_status_blocked">Blocked (soagent &amp; wssyncmldm disabled)</string>
+    <string name="ota_block_status_active">Active (updates allowed)</string>
+    <string name="ota_block_status_partial">Partially blocked (%1$s disabled)</string>
+    <string name="ota_block_status_not_installed">Not installed (Samsung devices only)</string>
+    <string name="ota_block_warning">Manages com.sec.android.soagent and com.wssyncmldm via Root or Shizuku. Blocking updates pauses OS and security updates until you turn this off again.</string>
+    <string name="ota_block_toast_blocked">Samsung OTA updates blocked.</string>
+    <string name="ota_block_toast_unblocked">Samsung OTA updates re-enabled.</string>
+    <string name="ota_block_toast_failed">Failed to update Samsung OTA package state.</string>
+    <string name="ota_block_toast_failed_detail">Failed to update OTA packages: %1$s</string>
+
+    <!-- Custom APK Install / Uninstall Toggle -->
+    <string name="custom_apk_section">APK Install / Uninstall Toggle</string>
+    <string name="custom_apk_title">No APK selected</string>
+    <string name="custom_apk_desc">Saves a copy of the selected APK internally and toggles it with Root or Shizuku (pm install / pm uninstall) without opening PackageInstaller.</string>
+    <string name="custom_apk_pick_button">Pick APK</string>
+    <string name="custom_apk_change_button">Change APK</string>
+    <string name="custom_apk_clear_button">Clear</string>
+    <string name="custom_apk_status_none">No APK selected</string>
+    <string name="custom_apk_status_missing">Saved APK file is missing (pick again)</string>
+    <string name="custom_apk_status_installed">Installed</string>
+    <string name="custom_apk_status_not_installed">Not installed</string>
+    <string name="custom_apk_status_installing">Installing…</string>
+    <string name="custom_apk_status_uninstalling">Uninstalling…</string>
+    <string name="custom_apk_selected_toast">Selected %1$s</string>
+    <string name="custom_apk_cleared_toast">Saved APK cleared</string>
+    <string name="custom_apk_invalid_file">Invalid APK file: %1$s</string>
+    <string name="custom_apk_toast_installed">%1$s installed</string>
+    <string name="custom_apk_toast_uninstalled">%1$s uninstalled</string>
+    <string name="custom_apk_toast_failed">APK operation failed: %1$s</string>
+
+    <!-- APK Install Toggle Widget -->
+    <string name="widget_apk_install_title">APK Install Toggle</string>
+    <string name="widget_apk_install_desc">Tap to install or uninstall your selected APK via Root or Shizuku</string>
+    <string name="widget_apk_tap_to_pick">Pick APK in Settings</string>
+    <string name="widget_apk_badge_installed">INSTALLED</string>
+    <string name="widget_apk_badge_not_installed">NOT INSTALLED</string>
 </resources>

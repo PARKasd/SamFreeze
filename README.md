@@ -1,6 +1,6 @@
 # SamFreeze
 
-An Android app to **freeze** (disable) and **unfreeze** (re-enable) installed apps without uninstalling them or touching `/system`. Freezing runs through **Root** or **Shizuku**, and two home-screen widgets let you toggle an app's frozen state or force-stop a group of apps in one tap.
+An Android app to **freeze** (disable) and **unfreeze** (re-enable) installed apps without uninstalling them or touching `/system`. Freezing runs through **Root** or **Shizuku**, and three home-screen widgets let you toggle an app's frozen state, install or uninstall a chosen APK, or force-stop a group of apps in one tap.
 
 SamFreeze is built for Samsung One UI devices but works on any Android 8.0+ device with a supported root solution or Shizuku.
 
@@ -19,6 +19,14 @@ SamFreeze is built for Samsung One UI devices but works on any Android 8.0+ devi
 - **Official Shizuku support** through the official `dev.rikka.shizuku` API and a user service, for devices without root (Shizuku started via Wireless Debugging / ADB).
 - Settings → **Execution mode**: **Auto** (prefers Root and falls back to Shizuku), **Root**, or **Shizuku**. The active backend and Shizuku status (not running / permission required / granted) are shown in Settings, with a button to request Shizuku permission.
 
+### Samsung OTA Update Block
+- Settings → **Samsung OTA Update Block** toggles Samsung's OTA update packages (`com.sec.android.soagent` and `com.wssyncmldm`) through Root or Shizuku, showing whether updates are **Blocked**, **Active**, **Partially blocked**, or **Not installed** (Samsung devices only).
+- State is read back from `PackageManager` after each change. Blocking pauses OS and security updates until you turn it off again.
+
+### Custom APK Install / Uninstall Toggle
+- Settings → **APK Install / Uninstall Toggle** saves a copy of a user-picked `.apk` inside the app's internal storage and switches between installed and uninstalled with Root or Shizuku (`pm install -r -S <size>` streaming the APK over stdin/Binder FD, and `pm uninstall <package>`) without opening PackageInstaller.
+- Shows the selected app's label, package name, version, and size, and verifies real install state via `PackageManager`. Critical and launcher packages are blocked from uninstall.
+
 ### Freeze Levels (UAD-NG)
 - **Freeze Levels** screen groups installed apps by [Universal Android Debloater Next Generation](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) removal-safety ratings: **Recommended**, **Advanced**, **Expert**, and **Unsafe**.
 - Each package comes with a description of what it does, so you can decide before freezing. Apps in a level can be frozen in batch.
@@ -27,6 +35,7 @@ SamFreeze is built for Samsung One UI devices but works on any Android 8.0+ devi
 ### Home-Screen Widgets
 - **App Freeze Toggle widget** — bind one app to a 1×1 home-screen tile (chosen in a searchable configuration screen when the widget is placed, and reconfigurable later). Tapping the tile freezes or unfreezes that app, with **ACTIVE** / **FROZEN** badges and error states if the app is removed or protected.
 - **Force Stop widget** — one tap runs your **Quick Stop list** and force-stops all apps in it in bulk, without opening the app.
+- **APK Install Toggle widget** — a home-screen tile for the **Custom APK** selected in Settings. Tapping it installs the APK when it is not installed and uninstalls it when it is installed, via Root or Shizuku. With no APK selected (or the saved file missing), tapping opens SamFreeze's Settings tab.
 
 ### Quick Stop
 - The **Quick Stop** tab lets you build a persistent list of apps to force-stop in bulk, with filters for **Running**, **User**, **System**, and **Selected** apps.
@@ -79,11 +88,11 @@ app/src/main/java/com/samfreeze/app/
 ├── SamFreezeApp.kt          — Application subclass holding shared repositories
 ├── root/                    — RootShell, ShizukuShell, PrivilegeExecutor, Commands, BootCompletedReceiver
 ├── shizuku/                 — ShellUserService (Shizuku UserService)
-├── data/                    — PackageRepository, PreferencesRepository, UadListRepository, StatsRepository
+├── data/                    — PackageRepository, PreferencesRepository, UadListRepository, StatsRepository, CustomApkRepository
 ├── model/                   — AppInfo, FreezeLevel, UadPackageInfo
 ├── util/                    — PackageUtils (name validation), ProtectedPackages
 ├── ui/                      — MainActivity, AppDetailsActivity, LevelsActivity, SettingsActivity, theme
-├── widget/                  — App Freeze Toggle and Force Stop widget providers + config activity
+├── widget/                  — App Freeze Toggle, APK Install Toggle, and Force Stop widget providers + config activity
 └── work/                    — CacheClearWorker (WorkManager)
 ```
 

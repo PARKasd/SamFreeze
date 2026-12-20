@@ -216,4 +216,44 @@
     <string name="widget_app_unfrozen_toast">%1$s の凍結を解除しました</string>
     <string name="widget_app_uninstalled">アプリがアンインストールされています。タップして別のアプリを選択してください。</string>
     <string name="widget_app_protected">このパッケージは保護されているため凍結できません。</string>
+
+    <!-- Samsung OTA Update Block -->
+    <string name="ota_block_section">Samsung OTA アップデート遮断</string>
+    <string name="ota_block_switch_title">アップデートをブロック</string>
+    <string name="ota_block_status_blocked">ブロック中 (soagent と wssyncmldm 無効)</string>
+    <string name="ota_block_status_active">許可中 (アップデート受信可能)</string>
+    <string name="ota_block_status_partial">一部ブロック中 (%1$s 無効)</string>
+    <string name="ota_block_status_not_installed">未インストール (Samsung 端末専用)</string>
+    <string name="ota_block_warning">Root または Shizuku で com.sec.android.soagent と com.wssyncmldm を切り替えます。ブロック中は再度オンに戻すまで OS およびセキュリティアップデートが一時停止されます。</string>
+    <string name="ota_block_toast_blocked">Samsung OTA アップデートをブロックしました。</string>
+    <string name="ota_block_toast_unblocked">Samsung OTA アップデートを再有効化しました。</string>
+    <string name="ota_block_toast_failed">Samsung OTA パッケージの状態を変更できませんでした。</string>
+    <string name="ota_block_toast_failed_detail">OTA パッケージの変更に失敗しました: %1$s</string>
+
+    <!-- Custom APK Install / Uninstall Toggle -->
+    <string name="custom_apk_section">APK インストール / アンインストール切替</string>
+    <string name="custom_apk_title">APK 未選択</string>
+    <string name="custom_apk_desc">選択した APK をアプリ内部に保存し、Root または Shizuku（pm install / pm uninstall）でシステム画面なしに即座に切替します。</string>
+    <string name="custom_apk_pick_button">APK を選択</string>
+    <string name="custom_apk_change_button">APK を変更</string>
+    <string name="custom_apk_clear_button">クリア</string>
+    <string name="custom_apk_status_none">APK 未選択</string>
+    <string name="custom_apk_status_missing">保存済み APK が見つかりません（再選択してください）</string>
+    <string name="custom_apk_status_installed">インストール済み</string>
+    <string name="custom_apk_status_not_installed">未インストール</string>
+    <string name="custom_apk_status_installing">インストール中…</string>
+    <string name="custom_apk_status_uninstalling">アンインストール中…</string>
+    <string name="custom_apk_selected_toast">%1$s を選択しました</string>
+    <string name="custom_apk_cleared_toast">保存済み APK を削除しました</string>
+    <string name="custom_apk_invalid_file">無効な APK ファイル: %1$s</string>
+    <string name="custom_apk_toast_installed">%1$s をインストールしました</string>
+    <string name="custom_apk_toast_uninstalled">%1$s をアンインストールしました</string>
+    <string name="custom_apk_toast_failed">APK 操作に失敗しました: %1$s</string>
+
+    <!-- APK Install Toggle Widget -->
+    <string name="widget_apk_install_title">APKインストール切替</string>
+    <string name="widget_apk_install_desc">タップして選択した APK を Root または Shizuku でインストール・削除します</string>
+    <string name="widget_apk_tap_to_pick">設定で APK を選択</string>
+    <string name="widget_apk_badge_installed">導入済み</string>
+    <string name="widget_apk_badge_not_installed">未導入</string>
 </resources>

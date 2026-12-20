@@ -40,6 +40,12 @@ object Commands {
         return "pm uninstall --user $userId $safe"
     }
 
+    /** Standard uninstall (used for custom user-picked APK toggle). */
+    fun uninstall(pkg: String): String {
+        val safe = requireValidPackage(pkg)
+        return "pm uninstall $safe"
+    }
+
     /**
      * Queries the actual enabled-state string reported by the package
      * manager, used as a cross-check against the PackageManager API result.

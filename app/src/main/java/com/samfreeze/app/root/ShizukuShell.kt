@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.IBinder
+import android.os.ParcelFileDescriptor
+import java.io.File
 import android.util.Log
 import com.samfreeze.app.shizuku.IShellService
 import com.samfreeze.app.shizuku.ShellUserService
@@ -80,7 +82,7 @@ class ShizukuShell(private val context: Context) {
             .daemon(false)
             .processNameSuffix("shizuku_service")
             .debuggable(false)
-            .version(1)
+            .version(2)
 
     private suspend fun getOrBindService(timeoutMs: Long = 5000): IShellService? {
         val current = shellService
@@ -166,6 +168,70 @@ class ShizukuShell(private val context: Context) {
                     stdout = "",
                     stderr = t.message ?: "Shizuku execution failed"
                 )
+            }
+        }
+    }
+
+
+    suspend fun installApk(apkFile: File, timeoutMs: Long = 120000): RootResult = withContext(Dispatchers.IO) {
+        lock.withLock {
+            if (!isReady()) {
+                return@withLock RootResult(
+                    success = false,
+                    exitCode = -1,
+                    stdout = "",
+                    stderr = "Shizuku is not running or permission is not granted."
+                )
+            }
+            if (!apkFile.exists() || !apkFile.canRead() || apkFile.length() <= 0L) {
+                return@withLock RootResult(
+                    success = false,
+                    exitCode = -1,
+                    stdout = "",
+                    stderr = "APK file is missing or unreadable."
+                )
+            }
+            val service = getOrBindService() ?: return@withLock RootResult(
+                success = false,
+                exitCode = -1,
+                stdout = "",
+                stderr = "Could not bind Shizuku user service."
+            )
+            var pfd: ParcelFileDescriptor? = null
+            try {
+                pfd = ParcelFileDescriptor.open(apkFile, ParcelFileDescriptor.MODE_READ_ONLY)
+                val sizeBytes = apkFile.length()
+                val result = withTimeoutOrNull(timeoutMs) {
+                    service.installApk(pfd, sizeBytes)
+                }
+                if (result == null || result.size < 3) {
+                    RootResult(
+                        success = false,
+                        exitCode = -1,
+                        stdout = "",
+                        stderr = "Shizuku APK install timed out."
+                    )
+                } else {
+                    val exitCode = result[0].toIntOrNull() ?: -1
+                    val stdout = result[1]
+                    RootResult(
+                        success = exitCode == 0 && stdout.contains("Success", ignoreCase = true),
+                        exitCode = exitCode,
+                        stdout = stdout,
+                        stderr = result[2]
+                    )
+                }
+            } catch (t: Throwable) {
+                shellService = null
+                Log.w(TAG, "Shizuku installApk failed: ${t.javaClass.simpleName}: ${t.message}")
+                RootResult(
+                    success = false,
+                    exitCode = -1,
+                    stdout = "",
+                    stderr = t.message ?: "Shizuku APK install failed."
+                )
+            } finally {
+                try { pfd?.close() } catch (_: Throwable) {}
             }
         }
     }

@@ -123,5 +123,23 @@
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
+
+        <!--
+            Home-screen toggle widget for the user's selected Custom APK.
+            Installs/uninstalls silently via Root or official Shizuku.
+        -->
+        <receiver
+            android:name=".widget.ApkInstallWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_apk_install_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.samfreeze.app.widget.ACTION_TOGGLE_APK" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/apk_install_widget_info" />
+        </receiver>
+
     </application>
 </manifest>

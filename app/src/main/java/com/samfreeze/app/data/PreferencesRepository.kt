@@ -35,6 +35,11 @@ class PreferencesRepository(private val context: Context) {
         val AUTO_CLEAR_CACHE_INTERVAL_MINUTES = intPreferencesKey("auto_clear_cache_interval_minutes")
         val QUICK_STOP_LIST = stringSetPreferencesKey("quick_stop_list")
         val EXECUTION_MODE = stringPreferencesKey("execution_mode") // "auto" | "root" | "shizuku"
+        val CUSTOM_APK_PATH = stringPreferencesKey("custom_apk_path")
+        val CUSTOM_APK_PACKAGE = stringPreferencesKey("custom_apk_package")
+        val CUSTOM_APK_LABEL = stringPreferencesKey("custom_apk_label")
+        val CUSTOM_APK_VERSION = stringPreferencesKey("custom_apk_version")
+        val CUSTOM_APK_SIZE = stringPreferencesKey("custom_apk_size")
     }
 
     val favorites: Flow<Set<String>> = context.dataStore.data.map { it[Keys.FAVORITES] ?: emptySet() }
@@ -133,4 +138,44 @@ class PreferencesRepository(private val context: Context) {
     suspend fun setExecutionMode(value: String) {
         context.dataStore.edit { it[Keys.EXECUTION_MODE] = value }
     }
+
+    val customApkMetadata: Flow<CustomApkMetadata?> = context.dataStore.data.map { prefs ->
+        val path = prefs[Keys.CUSTOM_APK_PATH] ?: return@map null
+        val pkg = prefs[Keys.CUSTOM_APK_PACKAGE] ?: return@map null
+        CustomApkMetadata(
+            filePath = path,
+            packageName = pkg,
+            label = prefs[Keys.CUSTOM_APK_LABEL] ?: pkg,
+            versionName = prefs[Keys.CUSTOM_APK_VERSION] ?: "",
+            sizeBytes = prefs[Keys.CUSTOM_APK_SIZE]?.toLongOrNull() ?: 0L
+        )
+    }
+
+    suspend fun saveCustomApkMetadata(meta: CustomApkMetadata) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.CUSTOM_APK_PATH] = meta.filePath
+            prefs[Keys.CUSTOM_APK_PACKAGE] = meta.packageName
+            prefs[Keys.CUSTOM_APK_LABEL] = meta.label
+            prefs[Keys.CUSTOM_APK_VERSION] = meta.versionName
+            prefs[Keys.CUSTOM_APK_SIZE] = meta.sizeBytes.toString()
+        }
+    }
+
+    suspend fun clearCustomApkMetadata() {
+        context.dataStore.edit { prefs ->
+            prefs.remove(Keys.CUSTOM_APK_PATH)
+            prefs.remove(Keys.CUSTOM_APK_PACKAGE)
+            prefs.remove(Keys.CUSTOM_APK_LABEL)
+            prefs.remove(Keys.CUSTOM_APK_VERSION)
+            prefs.remove(Keys.CUSTOM_APK_SIZE)
+        }
+    }
 }
+
+data class CustomApkMetadata(
+    val filePath: String,
+    val packageName: String,
+    val label: String,
+    val versionName: String,
+    val sizeBytes: Long
+)

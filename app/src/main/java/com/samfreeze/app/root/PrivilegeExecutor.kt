@@ -2,6 +2,7 @@ package com.samfreeze.app.root
 
 import com.samfreeze.app.data.PreferencesRepository
 import kotlinx.coroutines.flow.first
+import java.io.File
 
 /**
  * Unified command executor that routes SamFreeze operations through either
@@ -74,6 +75,35 @@ class PrivilegeExecutor(
         return when (backend) {
             ActiveBackend.ROOT -> rootShell.execute(command, timeoutMs)
             ActiveBackend.SHIZUKU -> shizukuShell.execute(command, timeoutMs)
+            ActiveBackend.NONE -> RootResult(
+                success = false,
+                exitCode = -1,
+                stdout = "",
+                stderr = "Neither Root nor Shizuku is available."
+            )
+        }
+    }
+
+    suspend fun installApk(apkFile: File, timeoutMs: Long = 120000): RootResult {
+        val mode = getMode()
+        val backend = when (mode) {
+            ExecutionMode.ROOT -> ActiveBackend.ROOT
+            ExecutionMode.SHIZUKU -> ActiveBackend.SHIZUKU
+            ExecutionMode.AUTO -> {
+                when (cachedBackend) {
+                    ActiveBackend.ROOT -> ActiveBackend.ROOT
+                    ActiveBackend.SHIZUKU -> {
+                        if (shizukuShell.isReady()) ActiveBackend.SHIZUKU
+                        else checkAvailability()
+                    }
+                    ActiveBackend.NONE -> checkAvailability()
+                }
+            }
+        }
+
+        return when (backend) {
+            ActiveBackend.ROOT -> rootShell.installApk(apkFile, timeoutMs)
+            ActiveBackend.SHIZUKU -> shizukuShell.installApk(apkFile, timeoutMs)
             ActiveBackend.NONE -> RootResult(
                 success = false,
                 exitCode = -1,

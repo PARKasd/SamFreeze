@@ -27,6 +27,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.samfreeze.app.R
 import com.samfreeze.app.SamFreezeApp
+import com.samfreeze.app.data.CustomApkImportResult
+import com.samfreeze.app.data.CustomApkOpResult
+import com.samfreeze.app.data.CustomApkState
+import com.samfreeze.app.data.OtaBlockResult
+import com.samfreeze.app.data.OtaBlockStatus
 import com.samfreeze.app.model.AppState
 import com.samfreeze.app.root.ActiveBackend
 import com.samfreeze.app.root.ExecutionMode
@@ -74,6 +79,42 @@ fun SettingsTabContent(viewModel: MainViewModel) {
     var importStatus by remember { mutableStateOf<String?>(null) }
     var confirmUnfreezeAll by remember { mutableStateOf(false) }
     var showCreditsDialog by remember { mutableStateOf(false) }
+
+    val customApkRepo = app.customApkRepository
+    var customApkState by remember { mutableStateOf(CustomApkState()) }
+    var customApkBusy by remember { mutableStateOf(false) }
+    var customApkBusyInstalling by remember { mutableStateOf<Boolean?>(null) }
+
+    LaunchedEffect(Unit) {
+        customApkState = customApkRepo.loadCurrentState()
+    }
+
+    val apkPickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                customApkBusy = true
+                customApkBusyInstalling = null
+                when (val res = customApkRepo.importApk(uri)) {
+                    is CustomApkImportResult.Success -> {
+                        customApkState = res.state
+                        android.widget.Toast.makeText(
+                            context,
+                            context.getString(R.string.custom_apk_selected_toast, res.state.metadata?.label ?: ""),
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    is CustomApkImportResult.InvalidFile -> {
+                        android.widget.Toast.makeText(
+                            context,
+                            context.getString(R.string.custom_apk_invalid_file, res.details),
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+                customApkBusy = false
+            }
+        }
+    }
 
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) {
@@ -158,6 +199,202 @@ fun SettingsTabContent(viewModel: MainViewModel) {
                         onCheckedChange = { on ->
                             scope.launch { prefs.setTheme(if (on) "system" else if (systemDark) "dark" else "light") }
                         }
+                    )
+                }
+            }
+
+            item { SectionHeader(stringResource(R.string.ota_block_section)) }
+            item {
+                val otaInfo = state.otaBlockInfo
+                val otaChecked = otaInfo.status == OtaBlockStatus.BLOCKED
+                val otaInstalled = otaInfo.status != OtaBlockStatus.NOT_INSTALLED
+                val otaStatusText = when (otaInfo.status) {
+                    OtaBlockStatus.BLOCKED -> stringResource(R.string.ota_block_status_blocked)
+                    OtaBlockStatus.ACTIVE -> stringResource(R.string.ota_block_status_active)
+                    OtaBlockStatus.PARTIAL -> stringResource(
+                        R.string.ota_block_status_partial,
+                        otaInfo.disabledPackages.joinToString(", ")
+                    )
+                    OtaBlockStatus.NOT_INSTALLED -> stringResource(R.string.ota_block_status_not_installed)
+                }
+
+                SettingsGroup {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.ota_block_switch_title)) },
+                        supportingContent = { Text(otaStatusText) },
+                        trailingContent = {
+                            if (state.otaBlockBusy) {
+                                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                            } else {
+                                Switch(
+                                    checked = otaChecked,
+                                    enabled = otaInstalled && !state.otaBlockBusy,
+                                    onCheckedChange = { shouldBlock ->
+                                        viewModel.setOtaUpdateBlocked(shouldBlock) { result ->
+                                            val msg = when (result) {
+                                                is OtaBlockResult.Success -> {
+                                                    if (shouldBlock) context.getString(R.string.ota_block_toast_blocked)
+                                                    else context.getString(R.string.ota_block_toast_unblocked)
+                                                }
+                                                is OtaBlockResult.NoPrivilege -> context.getString(R.string.widget_no_access)
+                                                is OtaBlockResult.NotInstalled -> context.getString(R.string.ota_block_status_not_installed)
+                                                is OtaBlockResult.Failure -> {
+                                                    if (result.details.isNotBlank()) {
+                                                        context.getString(R.string.ota_block_toast_failed_detail, result.details)
+                                                    } else {
+                                                        context.getString(R.string.ota_block_toast_failed)
+                                                    }
+                                                }
+                                            }
+                                            android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_LONG).show()
+                                        }
+                                    }
+                                )
+                            }
+                        },
+                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                        modifier = Modifier.defaultMinSize(minHeight = SettingsRowMinHeight)
+                    )
+                    GroupDivider()
+                    Text(
+                        text = stringResource(R.string.ota_block_warning),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                    )
+                }
+            }
+
+
+            item { SectionHeader(stringResource(R.string.custom_apk_section)) }
+            item {
+                val meta = customApkState.metadata
+                val statusText = when {
+                    customApkBusy && customApkBusyInstalling == true -> stringResource(R.string.custom_apk_status_installing)
+                    customApkBusy && customApkBusyInstalling == false -> stringResource(R.string.custom_apk_status_uninstalling)
+                    meta == null -> stringResource(R.string.custom_apk_status_none)
+                    !customApkState.isFileAvailable -> stringResource(R.string.custom_apk_status_missing)
+                    customApkState.isInstalled -> stringResource(R.string.custom_apk_status_installed)
+                    else -> stringResource(R.string.custom_apk_status_not_installed)
+                }
+
+                SettingsGroup {
+                    ListItem(
+                        headlineContent = {
+                            Text(meta?.label ?: stringResource(R.string.custom_apk_title))
+                        },
+                        supportingContent = {
+                            Column {
+                                Text(statusText)
+                                if (meta != null) {
+                                    val sizeLabel = formatApkSize(meta.sizeBytes)
+                                    val versionSuffix = if (meta.versionName.isNotBlank()) " · v${meta.versionName}" else ""
+                                    Text(
+                                        text = "${meta.packageName}$versionSuffix ($sizeLabel)",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        },
+                        trailingContent = {
+                            if (customApkBusy) {
+                                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                            } else if (meta != null) {
+                                Switch(
+                                    checked = customApkState.isInstalled,
+                                    enabled = !customApkBusy && (customApkState.isInstalled || customApkState.isFileAvailable),
+                                    onCheckedChange = { shouldInstall ->
+                                        scope.launch {
+                                            customApkBusy = true
+                                            customApkBusyInstalling = shouldInstall
+                                            val msg = when (val res = customApkRepo.setInstalled(shouldInstall)) {
+                                                is CustomApkOpResult.Success -> {
+                                                    customApkState = res.state
+                                                    viewModel.refresh()
+                                                    if (res.installed) {
+                                                        context.getString(R.string.custom_apk_toast_installed, meta.label)
+                                                    } else {
+                                                        context.getString(R.string.custom_apk_toast_uninstalled, meta.label)
+                                                    }
+                                                }
+                                                is CustomApkOpResult.NoPrivilege -> {
+                                                    customApkState = res.state
+                                                    context.getString(R.string.widget_no_access)
+                                                }
+                                                is CustomApkOpResult.ProtectedPackage -> {
+                                                    customApkState = res.state
+                                                    context.getString(R.string.error_protected_uninstall)
+                                                }
+                                                is CustomApkOpResult.NoApkSelected -> {
+                                                    context.getString(R.string.custom_apk_status_none)
+                                                }
+                                                is CustomApkOpResult.Failure -> {
+                                                    customApkState = res.state
+                                                    context.getString(R.string.custom_apk_toast_failed, res.details)
+                                                }
+                                            }
+                                            customApkBusy = false
+                                            customApkBusyInstalling = null
+                                            android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_LONG).show()
+                                        }
+                                    }
+                                )
+                            }
+                        },
+                        colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                        modifier = Modifier.defaultMinSize(minHeight = SettingsRowMinHeight)
+                    )
+                    GroupDivider()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                apkPickerLauncher.launch(
+                                    arrayOf(
+                                        "application/vnd.android.package-archive",
+                                        "application/octet-stream",
+                                        "*/*"
+                                    )
+                                )
+                            },
+                            enabled = !customApkBusy,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (meta == null) R.string.custom_apk_pick_button
+                                    else R.string.custom_apk_change_button
+                                )
+                            )
+                        }
+                        if (meta != null) {
+                            OutlinedButton(
+                                onClick = {
+                                    scope.launch {
+                                        customApkState = customApkRepo.clearApk()
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            context.getString(R.string.custom_apk_cleared_toast),
+                                            android.widget.Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                },
+                                enabled = !customApkBusy
+                            ) {
+                                Text(stringResource(R.string.custom_apk_clear_button))
+                            }
+                        }
+                    }
+                    Text(
+                        text = stringResource(R.string.custom_apk_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
                     )
                 }
             }
@@ -537,4 +774,12 @@ private suspend fun applyBackupJson(
     if (toFreeze.isNotEmpty()) viewModel.freezeSet(toFreeze)
 
     return quick.size + toFreeze.size
+}
+
+private fun formatApkSize(bytes: Long): String {
+    if (bytes <= 0L) return "0 B"
+    val kb = bytes / 1024.0
+    if (kb < 1024.0) return String.format("%.1f KB", kb)
+    val mb = kb / 1024.0
+    return String.format("%.2f MB", mb)
 }

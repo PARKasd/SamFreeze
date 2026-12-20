@@ -11,6 +11,7 @@ import com.samfreeze.app.model.AppSource
 import com.samfreeze.app.model.AppState
 import com.samfreeze.app.root.Commands
 import com.samfreeze.app.R
+import com.samfreeze.app.root.ActiveBackend
 import com.samfreeze.app.root.PrivilegeExecutor
 import com.samfreeze.app.util.ProtectedPackages
 import com.samfreeze.app.widget.AppFreezeWidgetProvider
@@ -243,6 +244,111 @@ class PackageRepository(
         val result = executor.execute(Commands.cacheFootprintKb(), timeoutMs = 30000)
         return result.stdout.trim().toLongOrNull() ?: 0L
     }
+
+    companion object {
+        val SAMSUNG_OTA_PACKAGES = listOf(
+            "com.sec.android.soagent",
+            "com.wssyncmldm"
+        )
+    }
+
+    private fun isPackageInstalled(packageName: String): Boolean = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            pm.getApplicationInfo(packageName, PackageManager.ApplicationInfoFlags.of(0L))
+        } else {
+            @Suppress("DEPRECATION")
+            pm.getApplicationInfo(packageName, 0)
+        }
+        true
+    } catch (_: Throwable) {
+        false
+    }
+
+    /**
+     * Checks actual installed & enabled/disabled state for Samsung's OTA
+     * update packages (`com.sec.android.soagent`, `com.wssyncmldm`) directly
+     * via PackageManager so the toggle always reflects reality.
+     */
+    fun resolveOtaBlockStatus(): OtaBlockInfo {
+        val installed = SAMSUNG_OTA_PACKAGES.filter { isPackageInstalled(it) }
+        if (installed.isEmpty()) {
+            return OtaBlockInfo(
+                status = OtaBlockStatus.NOT_INSTALLED,
+                installedPackages = emptyList(),
+                disabledPackages = emptyList(),
+                activePackages = emptyList()
+            )
+        }
+        val disabled = installed.filter { resolveState(it) == AppState.FROZEN }
+        val active = installed.filter { resolveState(it) == AppState.ACTIVE }
+        val status = when {
+            disabled.size == installed.size -> OtaBlockStatus.BLOCKED
+            disabled.isEmpty() -> OtaBlockStatus.ACTIVE
+            else -> OtaBlockStatus.PARTIAL
+        }
+        return OtaBlockInfo(
+            status = status,
+            installedPackages = installed,
+            disabledPackages = disabled,
+            activePackages = active
+        )
+    }
+
+    /**
+     * Enables or disables Samsung's OTA update packages via [PrivilegeExecutor]
+     * (Root or official Shizuku). Re-queries real PackageManager state afterward.
+     */
+    suspend fun setOtaUpdateBlocked(block: Boolean): OtaBlockResult = withContext(Dispatchers.IO) {
+        val before = resolveOtaBlockStatus()
+        if (before.status == OtaBlockStatus.NOT_INSTALLED) {
+            return@withContext OtaBlockResult.NotInstalled(before)
+        }
+        val backend = executor.checkAvailability()
+        if (backend == ActiveBackend.NONE) {
+            return@withContext OtaBlockResult.NoPrivilege(before)
+        }
+
+        val errors = mutableListOf<String>()
+        for (pkg in before.installedPackages) {
+            val cmd = if (block) Commands.disableUser(pkg, userId = 0) else Commands.enable(pkg, userId = 0)
+            val result = executor.execute(cmd)
+            if (!result.success) {
+                val detail = result.stderr.ifBlank { result.stdout }.ifBlank { "exit=${result.exitCode}" }
+                errors.add("$pkg: $detail")
+            } else {
+                AppFreezeWidgetProvider.notifyPackageStateChanged(context, pkg)
+            }
+        }
+
+        val after = resolveOtaBlockStatus()
+        val expected = if (block) OtaBlockStatus.BLOCKED else OtaBlockStatus.ACTIVE
+        if (errors.isEmpty() && after.status == expected) {
+            OtaBlockResult.Success(after)
+        } else {
+            OtaBlockResult.Failure(after, errors.joinToString("\n"))
+        }
+    }
 }
 
 data class CacheClearResult(val ranOk: Boolean, val freedKb: Long)
+
+enum class OtaBlockStatus {
+    BLOCKED,
+    ACTIVE,
+    PARTIAL,
+    NOT_INSTALLED
+}
+
+data class OtaBlockInfo(
+    val status: OtaBlockStatus = OtaBlockStatus.NOT_INSTALLED,
+    val installedPackages: List<String> = emptyList(),
+    val disabledPackages: List<String> = emptyList(),
+    val activePackages: List<String> = emptyList()
+)
+
+sealed class OtaBlockResult {
+    data class Success(val info: OtaBlockInfo) : OtaBlockResult()
+    data class NoPrivilege(val info: OtaBlockInfo) : OtaBlockResult()
+    data class NotInstalled(val info: OtaBlockInfo) : OtaBlockResult()
+    data class Failure(val info: OtaBlockInfo, val details: String) : OtaBlockResult()
+}

@@ -9,6 +9,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.BufferedReader
 import java.io.DataOutputStream
+import java.io.File
+import java.io.FileInputStream
 import java.io.InputStreamReader
 import java.util.UUID
 
@@ -190,6 +192,65 @@ class RootShell {
         stdin = null
         stdoutReader = null
         stderrReader = null
+    }
+
+
+    /**
+     * Installs an APK via a dedicated `su -c "pm install -r -S <size>"` process,
+     * streaming raw bytes over stdin so the persistent text shell stays clean
+     * and SELinux/private-path restrictions never interfere.
+     */
+    suspend fun installApk(apkFile: File, timeoutMs: Long = 120000): RootResult = withContext(Dispatchers.IO) {
+        if (!apkFile.exists() || !apkFile.canRead() || apkFile.length() <= 0L) {
+            return@withContext RootResult(
+                success = false,
+                exitCode = -1,
+                stdout = "",
+                stderr = "APK file is missing or unreadable."
+            )
+        }
+        val sizeBytes = apkFile.length()
+        try {
+            val result = withTimeoutOrNull(timeoutMs) {
+                val p = ProcessBuilder("su", "-c", "pm install -r -S $sizeBytes")
+                    .redirectErrorStream(false)
+                    .start()
+                FileInputStream(apkFile).use { input ->
+                    p.outputStream.use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read < 0) break
+                            output.write(buffer, 0, read)
+                        }
+                        output.flush()
+                    }
+                }
+                val stdout = BufferedReader(InputStreamReader(p.inputStream)).use { it.readText() }
+                val stderr = BufferedReader(InputStreamReader(p.errorStream)).use { it.readText() }
+                val exitCode = p.waitFor()
+                RootResult(
+                    success = exitCode == 0 && stdout.contains("Success", ignoreCase = true),
+                    exitCode = exitCode,
+                    stdout = stdout.trim(),
+                    stderr = stderr.trim()
+                )
+            }
+            result ?: RootResult(
+                success = false,
+                exitCode = -1,
+                stdout = "",
+                stderr = "APK install timed out."
+            )
+        } catch (t: Throwable) {
+            Log.w(TAG, "Root installApk failed: ${t.javaClass.simpleName}: ${t.message}")
+            RootResult(
+                success = false,
+                exitCode = -1,
+                stdout = "",
+                stderr = t.message ?: "Root APK install failed."
+            )
+        }
     }
 
     /** Call when the app is going away to release the su process cleanly. */

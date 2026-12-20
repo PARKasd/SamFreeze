@@ -81,6 +81,10 @@ import rikka.shizuku.Shizuku
 
 class MainActivity : ComponentActivity() {
 
+    companion object {
+        const val EXTRA_OPEN_SETTINGS = "open_settings"
+    }
+
     private val viewModel: MainViewModel by viewModels {
         object : ViewModelProvider.Factory {
             override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
@@ -124,7 +128,7 @@ class MainActivity : ComponentActivity() {
             val appTheme = com.samfreeze.app.ui.theme.rememberAppTheme(app.preferencesRepository)
             SamFreezeTheme(appTheme = appTheme) {
                 AppBackdrop {
-                    MainScreen(viewModel = viewModel, onOpenLevels = {
+                    MainScreen(viewModel = viewModel, openSettingsInitially = intent?.getBooleanExtra(EXTRA_OPEN_SETTINGS, false) == true, onOpenLevels = {
                         startActivity(Intent(this, LevelsActivity::class.java))
                     }, onOpenDetails = { pkg ->
                         startActivity(
@@ -168,6 +172,7 @@ private enum class QuickStopFilter { USER, SYSTEM, RUNNING, SELECTED }
 @Composable
 fun MainScreen(
     viewModel: MainViewModel,
+    openSettingsInitially: Boolean = false,
     onOpenLevels: () -> Unit,
     onOpenDetails: (String) -> Unit
 ) {
@@ -181,7 +186,7 @@ fun MainScreen(
     val scope = rememberCoroutineScope()
 
     var pendingFreezeConfirm by remember { mutableStateOf<AppInfo?>(null) }
-    var tab by remember { mutableStateOf(MainTab.FREEZE) }
+    var tab by remember(openSettingsInitially) { mutableStateOf(if (openSettingsInitially) MainTab.SETTINGS else MainTab.FREEZE) }
     var quickStopQuery by remember { mutableStateOf("") }
     var quickStopFilter by remember { mutableStateOf(QuickStopFilter.USER) }
     var quickStopRefreshing by remember { mutableStateOf(false) }

@@ -216,4 +216,44 @@
     <string name="widget_app_unfrozen_toast">%1$s 동결 해제됨</string>
     <string name="widget_app_uninstalled">앱이 더 이상 설치되어 있지 않습니다. 탭하여 다른 앱을 선택하세요.</string>
     <string name="widget_app_protected">보호된 패키지는 동결할 수 없습니다.</string>
+
+    <!-- Samsung OTA Update Block -->
+    <string name="ota_block_section">삼성 OTA 업데이트 차단</string>
+    <string name="ota_block_switch_title">업데이트 차단</string>
+    <string name="ota_block_status_blocked">차단됨 (soagent 및 wssyncmldm 비활성화)</string>
+    <string name="ota_block_status_active">허용됨 (업데이트 수신 가능)</string>
+    <string name="ota_block_status_partial">일부만 차단됨 (%1$s 비활성화)</string>
+    <string name="ota_block_status_not_installed">설치되지 않음 (삼성 기기 전용)</string>
+    <string name="ota_block_warning">루트 또는 Shizuku를 통해 com.sec.android.soagent 및 com.wssyncmldm 패키지를 제어합니다. 차단을 켜면 다시 해제할 때까지 OS 및 보안 업데이트가 일시 중지됩니다.</string>
+    <string name="ota_block_toast_blocked">삼성 OTA 업데이트가 차단되었습니다.</string>
+    <string name="ota_block_toast_unblocked">삼성 OTA 업데이트 차단이 해제되었습니다.</string>
+    <string name="ota_block_toast_failed">삼성 OTA 패키지 상태를 변경하지 못했습니다.</string>
+    <string name="ota_block_toast_failed_detail">OTA 패키지 변경 실패: %1$s</string>
+
+    <!-- Custom APK Install / Uninstall Toggle -->
+    <string name="custom_apk_section">APK 설치 / 제거 토글</string>
+    <string name="custom_apk_title">선택된 APK 없음</string>
+    <string name="custom_apk_desc">선택한 APK를 앱 내부에 복사해 두고, 루트 또는 Shizuku(pm install / pm uninstall)로 설치 창 없이 즉시 설치·제거합니다.</string>
+    <string name="custom_apk_pick_button">APK 선택</string>
+    <string name="custom_apk_change_button">APK 변경</string>
+    <string name="custom_apk_clear_button">비우기</string>
+    <string name="custom_apk_status_none">선택된 APK 없음</string>
+    <string name="custom_apk_status_missing">저장된 APK 파일이 없습니다 (다시 선택하세요)</string>
+    <string name="custom_apk_status_installed">설치됨</string>
+    <string name="custom_apk_status_not_installed">설치되지 않음</string>
+    <string name="custom_apk_status_installing">설치 중…</string>
+    <string name="custom_apk_status_uninstalling">제거 중…</string>
+    <string name="custom_apk_selected_toast">%1$s 선택됨</string>
+    <string name="custom_apk_cleared_toast">저장된 APK가 삭제되었습니다</string>
+    <string name="custom_apk_invalid_file">유효하지 않은 APK 파일: %1$s</string>
+    <string name="custom_apk_toast_installed">%1$s 설치됨</string>
+    <string name="custom_apk_toast_uninstalled">%1$s 제거됨</string>
+    <string name="custom_apk_toast_failed">APK 작업 실패: %1$s</string>
+
+    <!-- APK Install Toggle Widget -->
+    <string name="widget_apk_install_title">APK 설치 토글</string>
+    <string name="widget_apk_install_desc">탭하여 설정에서 선택한 APK를 루트 또는 Shizuku로 설치·제거합니다</string>
+    <string name="widget_apk_tap_to_pick">설정에서 APK 선택</string>
+    <string name="widget_apk_badge_installed">설치됨</string>
+    <string name="widget_apk_badge_not_installed">미설치</string>
 </resources>
