@@ -66,7 +66,7 @@ SamFreeze is built for Samsung One UI devices but works on any Android 8.0+ devi
 
 Download the latest APK from [GitHub Releases](https://github.com/PARKasd/SamFreeze/releases).
 
-> The v2.0.0 release APK (`SamFreeze-debug.apk`) is **debug-signed** (package `com.samfreeze.app.debug`) and is intended for testing; it will not upgrade over a release-signed install.
+> The v2.1.0 release APK (`SamFreeze-v2.1.0-debug.apk`) is **debug-signed** (package `com.samfreeze.app.debug`) and is intended for testing; it will not upgrade over a release-signed install.
 
 ## Building
 
